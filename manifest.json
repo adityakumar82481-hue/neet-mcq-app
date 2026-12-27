@@ -1,0 +1,9 @@
+{
+  "name": "NEET NCERT Practice",
+  "short_name": "NEET MCQ",
+  "description": "Offline-ready NEET NCERT Physics, Chemistry & Biology MCQ Practice with Picture Questions and Formula Sheet.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#4f46e5"
+}
