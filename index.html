@@ -1,0 +1,3321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEET NCERT MCQ &amp; Exam Simulator — Step 13</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --text: #1e293b;
+      --muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --answer-bg: #eef2ff;
+      --answer-border: #c7d2fe;
+      --switch-bg: #e2e8f0;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --border: #e2e8f0;
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-subtle: #0f172a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --answer-bg: #1e1b4b;
+      --answer-border: #4338ca;
+      --switch-bg: #334155;
+      --success: #34d399;
+      --success-bg: #064e3b;
+      --success-border: #059669;
+      --warning: #fbbf24;
+      --warning-bg: #451a03;
+      --warning-border: #b45309;
+      --danger: #f87171;
+      --danger-bg: #450a0a;
+      --danger-border: #b91c1c;
+      --border: #334155;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-copy {
+      text-align: left;
+    }
+
+    h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 3px;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Mode Switcher */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: var(--switch-bg);
+      padding: 4px;
+      border-radius: 14px;
+    }
+
+    .mode-btn {
+      padding: 9px 8px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .mode-btn.is-active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Mastery & Stats Card */
+    .mastery-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mastery-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .mastery-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--switch-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--success);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .stats-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .subject-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mini-stat {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .streak-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--warning-bg);
+      color: var(--warning);
+      border: 1px solid var(--warning-border);
+      font-weight: 700;
+    }
+
+    .deck-notice {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .subject-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .chip-warning.is-active {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+      color: var(--warning);
+    }
+
+    .btn-small {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-small:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .btn-small:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-small:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+    }
+
+    .btn-star.is-starred {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+      color: var(--warning);
+    }
+
+    .view-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Subject & Type Tags */
+    .tag-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .subject-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--muted);
+    }
+
+    .subject-tag.bio {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .subject-tag.chem {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .subject-tag.phys {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .type-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--answer-bg);
+      color: var(--accent);
+      border: 1px solid var(--answer-border);
+    }
+
+    /* MCQ Quiz Card */
+    .quiz-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .stat-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-value.accent {
+      color: var(--accent);
+    }
+
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-controls-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .timer-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--answer-bg);
+      color: var(--accent);
+      border: 1px solid var(--answer-border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-pill.is-urgent {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .timer-pill.is-off {
+      background: var(--surface-subtle);
+      color: var(--muted);
+      border-color: var(--border);
+    }
+
+    .quiz-question {
+      font-size: 1.08rem;
+      font-weight: 600;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    .mcq-options {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .mcq-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .mcq-option:hover:not(:disabled) {
+      background: var(--answer-bg);
+      border-color: var(--accent);
+    }
+
+    .mcq-option:disabled {
+      cursor: default;
+    }
+
+    .opt-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .mcq-option.is-correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .mcq-option.is-correct .opt-letter {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .mcq-option.is-wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .mcq-option.is-wrong .opt-letter {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .mcq-option.is-selected {
+      background: var(--answer-bg);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .mcq-option.is-selected .opt-letter {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .quiz-style-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .style-btn {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .style-btn.is-active {
+      border-color: var(--accent);
+      background: var(--answer-bg);
+      color: var(--accent);
+    }
+
+    .exam-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .pal-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pal-btn.is-answered {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .pal-btn.is-current {
+      box-shadow: 0 0 0 2.5px var(--accent);
+      color: var(--text);
+    }
+
+    .pal-btn.is-answered.is-current {
+      color: #ffffff;
+    }
+
+    .exam-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+      margin-top: 6px;
+    }
+
+    .review-item {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+
+    .review-item.is-correct {
+      border-left: 4px solid var(--success);
+    }
+
+    .review-item.is-wrong {
+      border-left: 4px solid var(--danger);
+    }
+
+    .review-item.is-skipped {
+      border-left: 4px solid var(--warning);
+    }
+
+    .review-status {
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .review-status.ok { color: var(--success); }
+    .review-status.bad { color: var(--danger); }
+    .review-status.skip { color: var(--warning); }
+
+    .quiz-feedback {
+      font-size: 0.9rem;
+      line-height: 1.45;
+      padding: 10px 12px;
+      border-radius: 12px;
+      display: none;
+    }
+
+    .quiz-feedback.is-correct {
+      display: block;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success);
+    }
+
+    .quiz-feedback.is-wrong {
+      display: block;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+    }
+
+    .quiz-feedback.is-skipped {
+      display: block;
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: var(--warning);
+    }
+
+    .quiz-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .summary-box {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 12px 4px;
+    }
+
+    .face-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .summary-score {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .summary-meta {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    /* Panels & Forms */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .panel-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--surface-subtle);
+    }
+
+    .field textarea {
+      min-height: 130px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .feedback {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent);
+      min-height: 1.2em;
+    }
+
+    /* Camera, Crop & PDF Boxes */
+    .camera-box,
+    .pdf-box {
+      background: var(--surface-subtle);
+      border: 1.5px dashed var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pdf-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pdf-page-input {
+      width: 110px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .pdf-search-input {
+      flex: 1;
+      min-width: 140px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font: inherit;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .pdf-status {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .pdf-matches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ocr-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .ocr-select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font: inherit;
+      font-size: 0.82rem;
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .camera-video {
+      width: 100%;
+      max-height: 260px;
+      border-radius: 12px;
+      background: #000000;
+      object-fit: cover;
+    }
+
+    .photo-preview-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .crop-canvas {
+      max-width: 100%;
+      max-height: 290px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      cursor: crosshair;
+      touch-action: none;
+      display: block;
+    }
+
+    .crop-hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .confidence-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+
+    .confidence-badge.is-low {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border-color: var(--warning-border);
+    }
+
+    .symbol-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .sym-btn {
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sym-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .generated-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .gen-item {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .gen-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .gen-q {
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .gen-a {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--success);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 460px) {
+      .ocr-options,
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+      .mode-btn {
+        font-size: 0.78rem;
+        padding: 8px 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="header-copy">
+        <h1>NEET NCERT MCQ Practice</h1>
+        <p class="subtitle">Step 13: Practice Mode + Full NEET Exam Simulator &amp; Review Sheet</p>
+      </div>
+      <button id="themeToggleBtn" class="btn-small" type="button" aria-label="Toggle dark mode">Dark Mode</button>
+    </header>
+
+    <div class="mode-switch" role="tablist" aria-label="App sections">
+      <button id="mcqModeBtn" type="button" class="mode-btn is-active" role="tab" aria-selected="true">
+        NEET Quiz (+4/−1)
+      </button>
+      <button id="pageModeBtn" type="button" class="mode-btn" role="tab" aria-selected="false">
+        From NCERT Page
+      </button>
+      <button id="addModeBtn" type="button" class="mode-btn" role="tab" aria-selected="false">
+        Add MCQ
+      </button>
+    </div>
+
+    <div class="mastery-card">
+      <div class="mastery-top">
+        <span id="masteryText">Mastered: 0 of 12 (0%)</span>
+        <div class="mastery-actions">
+          <button id="exportBtn" class="btn-small" type="button">Export JSON</button>
+          <button id="importBtn" class="btn-small" type="button">Import JSON</button>
+          <button id="resetDeckBtn" class="btn-small" type="button">Reset Bank</button>
+          <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" aria-label="Import NEET MCQ JSON file" />
+        </div>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div id="masteryFill" class="progress-fill"></div>
+      </div>
+      <div class="stats-strip">
+        <span id="streakPill" class="streak-pill">Streak: 1 day</span>
+        <div class="subject-stats">
+          <span id="bioStatPill" class="mini-stat">Bio: —</span>
+          <span id="chemStatPill" class="mini-stat">Chem: —</span>
+          <span id="physStatPill" class="mini-stat">Phys: —</span>
+        </div>
+      </div>
+      <p id="deckNotice" class="deck-notice hidden" aria-live="polite"></p>
+    </div>
+
+    <!-- FILTER BAR (shown in Quiz view) -->
+    <div id="filterBar" class="filter-bar" aria-label="Filter NEET MCQs">
+      <div class="subject-tabs" id="subjectTabs">
+        <button type="button" class="chip is-active" data-subject="All">All</button>
+        <button type="button" class="chip" data-subject="Biology">Biology</button>
+        <button type="button" class="chip" data-subject="Chemistry">Chemistry</button>
+        <button type="button" class="chip" data-subject="Physics">Physics</button>
+      </div>
+      <div class="subject-tabs">
+        <button id="arOnlyBtn" type="button" class="chip">A–R Only</button>
+        <button id="learningOnlyBtn" type="button" class="chip chip-warning">Still Learning</button>
+        <button id="starredOnlyBtn" type="button" class="chip chip-warning">★ Starred</button>
+      </div>
+    </div>
+
+    <!-- NEET MCQ QUIZ VIEW (DEFAULT) -->
+    <section id="mcqView" class="view-stack" aria-label="NEET MCQ Quiz">
+      <div class="quiz-style-bar" aria-label="Quiz style">
+        <button id="practiceStyleBtn" type="button" class="style-btn is-active">Practice Mode (Instant Check)</button>
+        <button id="examStyleBtn" type="button" class="style-btn">Exam Simulation (Review at End)</button>
+      </div>
+
+      <div id="examPalette" class="exam-palette hidden" aria-label="Exam question navigator"></div>
+
+      <div class="quiz-stats">
+        <div class="stat-pill">
+          <span class="stat-label">NEET Score</span>
+          <span id="mcqScoreText" class="stat-value accent">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Accuracy</span>
+          <span id="mcqAccuracyText" class="stat-value">—</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Question</span>
+          <span id="mcqProgressText" class="stat-value">1 / 12</span>
+        </div>
+      </div>
+
+      <div id="mcqCard" class="quiz-card">
+        <div class="quiz-header">
+          <div class="tag-group">
+            <span id="mcqSubjectTag" class="subject-tag bio">Biology</span>
+            <span id="mcqTypeTag" class="type-tag">MCQ</span>
+          </div>
+          <div class="quiz-controls-top">
+            <span id="mcqTimerBadge" class="timer-pill">30s</span>
+            <button id="timerToggleBtn" class="btn-small" type="button">Timer: On</button>
+            <button id="mcqStarBtn" class="btn-small btn-star" type="button" aria-label="Star question">☆ Star</button>
+            <button id="mcqDeleteBtn" class="btn-small btn-danger" type="button">Delete</button>
+            <button id="restartQuizBtn" class="btn-small" type="button">Restart</button>
+          </div>
+        </div>
+
+        <p id="mcqQuestionText" class="quiz-question"></p>
+
+        <div id="mcqOptions" class="mcq-options"></div>
+
+        <div id="mcqFeedback" class="quiz-feedback" aria-live="polite"></div>
+
+        <div id="practiceActions" class="quiz-actions">
+          <button id="mcqSkipBtn" class="btn" type="button">Skip (0)</button>
+          <button id="mcqNextBtn" class="btn btn-primary" type="button" disabled>Next Question →</button>
+        </div>
+
+        <div id="examActionsWrap" class="form-grid hidden">
+          <div class="exam-actions">
+            <button id="examPrevBtn" class="btn" type="button">← Prev</button>
+            <button id="examClearBtn" class="btn" type="button">Clear</button>
+            <button id="examNextBtn" class="btn" type="button">Next →</button>
+          </div>
+          <button id="submitExamBtn" class="btn btn-primary" type="button">Submit Exam &amp; View Scorecard</button>
+        </div>
+      </div>
+
+      <div id="mcqSummary" class="quiz-card hidden">
+        <div class="summary-box">
+          <span id="summaryTitleLabel" class="face-label">NEET Practice Complete</span>
+          <div id="summaryScoreText" class="summary-score">0 / 48</div>
+          <p id="summaryMetaText" class="summary-meta"></p>
+          <button id="playAgainBtn" class="btn btn-primary" type="button">Start New Session</button>
+          <div id="examReviewList" class="review-list hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FROM NCERT PAGE GENERATOR VIEW -->
+    <section id="pageView" class="view-stack hidden" aria-label="Generate NEET MCQs from an NCERT page">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Generate MCQs from NCERT Page</h2>
+          <button id="loadSampleBtn" class="btn-small" type="button">Load Sample Passage</button>
+        </div>
+        <p class="panel-desc">
+          Snap a photo of an NCERT page (drag to crop one paragraph or equation), upload a PDF and pick a page number (like <strong>34</strong>), or paste text below to build 4-option NEET MCQs.
+        </p>
+
+        <div class="camera-box">
+          <div class="pdf-row">
+            <button id="takePhotoBtn" class="btn btn-primary" type="button">Take / Upload NCERT Photo</button>
+            <button id="openCameraBtn" class="btn" type="button">Live Camera</button>
+            <input id="cameraPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" aria-label="Take or upload an NCERT page photo" />
+          </div>
+
+          <div class="ocr-options">
+            <select id="ocrEnhanceSelect" class="ocr-select" aria-label="Image enhancement mode">
+              <option value="adaptive">Auto Shadow-Fix (Phone Photos)</option>
+              <option value="formula">Math &amp; Chem Formula Boost (3x Zoom)</option>
+              <option value="grayscale">High-Contrast Grayscale (Clean Scans)</option>
+            </select>
+            <select id="ocrLayoutSelect" class="ocr-select" aria-label="Page layout mode">
+              <option value="6">Single Paragraph / Cropped Block</option>
+              <option value="3">Full NCERT Page (Auto Columns)</option>
+            </select>
+          </div>
+
+          <div class="pdf-row">
+            <span id="cameraStatusText" class="pdf-status">Drag to crop one paragraph or formula after uploading for best OCR accuracy.</span>
+            <span id="ocrConfidenceBadge" class="confidence-badge hidden"></span>
+          </div>
+
+          <div id="liveCameraWrap" class="form-grid hidden">
+            <video id="cameraVideo" class="camera-video" autoplay playsinline muted></video>
+            <div class="pdf-row">
+              <button id="capturePhotoBtn" class="btn btn-primary" type="button">Capture Page</button>
+              <button id="closeCameraBtn" class="btn" type="button">Close Camera</button>
+            </div>
+          </div>
+
+          <div id="photoPreviewWrap" class="photo-preview-wrap hidden">
+            <canvas id="cropCanvas" class="crop-canvas"></canvas>
+            <p class="crop-hint">Drag across the image to box one paragraph or equation, then tap <strong>Scan Selection</strong>.</p>
+            <div class="pdf-row">
+              <button id="scanCropBtn" class="btn-small" type="button" disabled>Scan Selection</button>
+              <button id="clearCropBtn" class="btn-small" type="button" disabled>Clear Crop</button>
+              <button id="rotatePhotoBtn" class="btn-small" type="button">Rotate 90°</button>
+              <button id="toggleProcessedBtn" class="btn-small" type="button">Show Original</button>
+              <button id="rescanPhotoBtn" class="btn-small" type="button">Re-Scan Full</button>
+            </div>
+          </div>
+          <canvas id="captureCanvas" class="hidden"></canvas>
+        </div>
+
+        <div class="pdf-box">
+          <div class="pdf-row">
+            <button id="uploadPdfBtn" class="btn" type="button">Upload NCERT PDF</button>
+            <input id="pdfFileInput" type="file" accept=".pdf,application/pdf" class="hidden" aria-label="Upload NCERT PDF file" />
+            <span id="pdfStatusText" class="pdf-status">No PDF loaded yet</span>
+          </div>
+          <div class="pdf-row">
+            <label for="pdfPageNumInput" class="pdf-status">Page #:</label>
+            <input id="pdfPageNumInput" class="pdf-page-input" type="number" min="1" value="1" placeholder="e.g. 34" disabled />
+            <button id="extractPdfPageBtn" class="btn btn-primary" type="button" disabled>Extract Page &amp; Generate</button>
+          </div>
+          <div class="pdf-row">
+            <input id="pdfSearchInput" class="pdf-search-input" type="text" placeholder="Search keyword in PDF (e.g. mitochondria)..." disabled />
+            <button id="pdfSearchBtn" class="btn" type="button" disabled>Search PDF</button>
+          </div>
+          <div id="pdfMatchesEl" class="pdf-matches"></div>
+        </div>
+
+        <form id="pageGeneratorForm" class="form-grid">
+          <div class="field">
+            <label for="pageSubjectInput">Subject</label>
+            <select id="pageSubjectInput">
+              <option value="Biology">Biology</option>
+              <option value="Chemistry">Chemistry</option>
+              <option value="Physics">Physics</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ncertPageInput">NCERT Page Text (quick-insert Physics/Chem symbols below)</label>
+            <div id="symbolBar" class="symbol-bar" aria-label="Insert science and math symbols">
+              <button type="button" class="sym-btn" data-sym="→">→</button>
+              <button type="button" class="sym-btn" data-sym="⇌">⇌</button>
+              <button type="button" class="sym-btn" data-sym="²">²</button>
+              <button type="button" class="sym-btn" data-sym="³">³</button>
+              <button type="button" class="sym-btn" data-sym="⁻">⁻</button>
+              <button type="button" class="sym-btn" data-sym="Δ">Δ</button>
+              <button type="button" class="sym-btn" data-sym="α">α</button>
+              <button type="button" class="sym-btn" data-sym="β">β</button>
+              <button type="button" class="sym-btn" data-sym="λ">λ</button>
+              <button type="button" class="sym-btn" data-sym="μ">μ</button>
+              <button type="button" class="sym-btn" data-sym="Ω">Ω</button>
+              <button type="button" class="sym-btn" data-sym="θ">θ</button>
+              <button type="button" class="sym-btn" data-sym="°">°</button>
+              <button type="button" class="sym-btn" data-sym="×">×</button>
+              <button type="button" class="sym-btn" data-sym="±">±</button>
+            </div>
+            <textarea id="ncertPageInput" placeholder="Paste your NCERT paragraph or page text here..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Generate NEET MCQs from Page</button>
+          <p id="pageFeedback" class="feedback" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div id="generatedPreviewPanel" class="panel hidden">
+        <div class="panel-header">
+          <h2 id="generatedCountTitle" class="panel-title">Generated MCQs</h2>
+        </div>
+        <div id="generatedList" class="generated-list"></div>
+        <div class="quiz-actions">
+          <button id="addGeneratedToBankBtn" class="btn" type="button">Add All to MCQ Bank</button>
+          <button id="quizGeneratedNowBtn" class="btn btn-primary" type="button">Practice These Now (+4/−1)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADD CUSTOM MCQ VIEW -->
+    <section id="addView" class="view-stack hidden" aria-label="Add your own NEET MCQ">
+      <div class="panel">
+        <h2 class="panel-title">Add Your Own NEET MCQ</h2>
+        <p class="panel-desc">Create a custom 4-option NCERT MCQ (or leave wrong options blank to auto-fill from your bank).</p>
+        <form id="addMcqForm" class="form-grid">
+          <div class="two-col">
+            <div class="field">
+              <label for="subjectInput">Subject</label>
+              <select id="subjectInput">
+                <option value="Biology">Biology</option>
+                <option value="Chemistry">Chemistry</option>
+                <option value="Physics">Physics</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="typeInput">Question Type</label>
+              <select id="typeInput">
+                <option value="MCQ">Standard MCQ</option>
+                <option value="Assertion-Reason">Assertion–Reason</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="questionInput">Question</label>
+            <input id="questionInput" type="text" placeholder="e.g. Which vitamin helps in blood clotting?" required />
+          </div>
+          <div class="field">
+            <label for="answerInput">Correct Option</label>
+            <input id="answerInput" type="text" placeholder="e.g. Vitamin K" required />
+          </div>
+          <div class="field">
+            <label for="distractor1Input">Wrong Option 1 (optional)</label>
+            <input id="distractor1Input" type="text" placeholder="e.g. Vitamin A" />
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <label for="distractor2Input">Wrong Option 2 (optional)</label>
+              <input id="distractor2Input" type="text" placeholder="e.g. Vitamin C" />
+            </div>
+            <div class="field">
+              <label for="distractor3Input">Wrong Option 3 (optional)</label>
+              <input id="distractor3Input" type="text" placeholder="e.g. Vitamin D" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="explanationInput">NCERT Explanation (optional)</label>
+            <input id="explanationInput" type="text" placeholder="e.g. Required for synthesis of clotting factors in the liver." />
+          </div>
+          <button type="submit" class="btn btn-primary">Add MCQ to Bank</button>
+          <p id="formFeedback" class="feedback" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // 1. Starter NCERT NEET MCQ Bank (9 Standard + 3 Assertion-Reason)
+    const STORAGE_KEY = "neet_mcq_bank_v3";
+    const THEME_KEY = "flashcard_neet_theme_v1";
+    const STATS_KEY = "flashcard_neet_stats_v1";
+
+    const DEFAULT_QUESTIONS = [
+      {
+        id: "bio1",
+        subject: "Biology",
+        type: "MCQ",
+        question: "Which cell organelle is called the 'powerhouse of the cell' because it produces ATP via aerobic respiration?",
+        answer: "Mitochondria",
+        distractors: ["Ribosome", "Golgi apparatus", "Lysosome"],
+        explanation: "Mitochondria are double-membrane organelles and the main sites of aerobic respiration (NCERT Class 11 Biology).",
+        known: false,
+        starred: false
+      },
+      {
+        id: "bio2",
+        subject: "Biology",
+        type: "MCQ",
+        question: "Which enzyme fixes CO₂ during the Calvin cycle (C₃ pathway) in plants?",
+        answer: "RuBisCO",
+        distractors: ["PEP carboxylase", "ATP synthase", "Hexokinase"],
+        explanation: "RuBisCO is the most abundant enzyme in the world and catalyzes carboxylation of RuBP (NCERT Class 11 Biology).",
+        known: false,
+        starred: false
+      },
+      {
+        id: "bio3",
+        subject: "Biology",
+        type: "MCQ",
+        question: "Which hormone is secreted by the beta (β) cells of the Islets of Langerhans in the pancreas?",
+        answer: "Insulin",
+        distractors: ["Glucagon", "Adrenaline", "Thyroxine"],
+        explanation: "Insulin is a peptide hormone that lowers blood glucose levels (NCERT Class 11 Biology).",
+        known: false,
+        starred: false
+      },
+      {
+        id: "bio_ar1",
+        subject: "Biology",
+        type: "Assertion-Reason",
+        question: "Assertion (A): Mitochondria are called semi-autonomous organelles.\nReason (R): Mitochondria contain their own circular DNA and 70S ribosomes.",
+        answer: "Both A and R are true, and R is the correct explanation of A",
+        distractors: [
+          "Both A and R are true, but R is not the correct explanation of A",
+          "A is true, but R is false",
+          "A is false, but R is true"
+        ],
+        explanation: "Because mitochondria possess their own circular DNA, RNA, and 70S ribosomes, they can synthesize some of their own proteins (NCERT Class 11 Biology).",
+        known: false,
+        starred: false
+      },
+      {
+        id: "chem1",
+        subject: "Chemistry",
+        type: "MCQ",
+        question: "What is the hybridization of the central carbon atom in methane (CH₄)?",
+        answer: "sp³",
+        distractors: ["sp²", "sp", "sp³d"],
+        explanation: "CH₄ has four sigma bonds and zero lone pairs, giving sp³ hybridization and tetrahedral geometry (NCERT Class 11 Chemistry).",
+        known: false,
+        starred: false
+      },
+      {
+        id: "chem2",
+        subject: "Chemistry",
+        type: "MCQ",
+        question: "What is the pH of pure water at 298 K (25 °C)?",
+        answer: "7",
+        distractors: ["6", "8", "14"],
+        explanation: "At 298 K, [H⁺] = 10⁻⁷ M, giving a neutral pH of 7 (NCERT Class 11 Chemistry).",
+        known: false,
+        starred: false
+      },
+      {
+        id: "chem3",
+        subject: "Chemistry",
+        type: "MCQ",
+        question: "Which gas is evolved when zinc reacts with dilute hydrochloric acid (HCl)?",
+        answer: "Hydrogen (H₂)",
+        distractors: ["Chlorine (Cl₂)", "Oxygen (O₂)", "Carbon dioxide (CO₂)"],
+        explanation: "Zn + 2HCl → ZnCl₂ + H₂↑ is a displacement reaction releasing hydrogen gas (NCERT Chemistry).",
+        known: false,
+        starred: false
+      },
+      {
+        id: "chem_ar1",
+        subject: "Chemistry",
+        type: "Assertion-Reason",
+        question: "Assertion (A): The H–C–H bond angle in methane (CH₄) is 109.5°.\nReason (R): Carbon in CH₄ is sp³ hybridized with zero lone pairs.",
+        answer: "Both A and R are true, and R is the correct explanation of A",
+        distractors: [
+          "Both A and R are true, but R is not the correct explanation of A",
+          "A is true, but R is false",
+          "A is false, but R is true"
+        ],
+        explanation: "With four sigma bonds and no lone pairs, sp³ hybridization yields a regular tetrahedral geometry with 109.5° angles (NCERT Class 11 Chemistry).",
+        known: false,
+        starred: false
+      },
+      {
+        id: "phys1",
+        subject: "Physics",
+        type: "MCQ",
+        question: "What is the SI unit of electrical resistance?",
+        answer: "Ohm (Ω)",
+        distractors: ["Volt (V)", "Ampere (A)", "Watt (W)"],
+        explanation: "From Ohm's law (R = V / I), 1 ohm equals 1 volt per ampere (NCERT Class 12 Physics).",
+        known: false,
+        starred: false
+      },
+      {
+        id: "phys2",
+        subject: "Physics",
+        type: "MCQ",
+        question: "What is the dimensional formula of force?",
+        answer: "[M L T⁻²]",
+        distractors: ["[M L² T⁻²]", "[M L T⁻¹]", "[M L⁻¹ T⁻²]"],
+        explanation: "From F = ma, mass [M] × acceleration [L T⁻²] = [M L T⁻²] (NCERT Class 11 Physics).",
+        known: false,
+        starred: false
+      },
+      {
+        id: "phys3",
+        subject: "Physics",
+        type: "MCQ",
+        question: "Which phenomenon of light enables signals to travel through optical fibres?",
+        answer: "Total Internal Reflection",
+        distractors: ["Diffraction", "Polarisation", "Dispersion"],
+        explanation: "Light undergoes repeated total internal reflection when the angle of incidence exceeds the critical angle (NCERT Class 12 Physics).",
+        known: false,
+        starred: false
+      },
+      {
+        id: "phys_ar1",
+        subject: "Physics",
+        type: "Assertion-Reason",
+        question: "Assertion (A): Optical fibres work on the principle of total internal reflection.\nReason (R): The refractive index of the core is lower than that of the cladding.",
+        answer: "A is true, but R is false",
+        distractors: [
+          "Both A and R are true, and R is the correct explanation of A",
+          "Both A and R are true, but R is not the correct explanation of A",
+          "A is false, but R is true"
+        ],
+        explanation: "Total internal reflection requires light to travel from a denser to a rarer medium, so the core must have a HIGHER refractive index than the cladding (NCERT Class 12 Physics).",
+        known: false,
+        starred: false
+      }
+    ];
+
+    const SAMPLE_NCERT_PASSAGE = [
+      "Mitochondria are double-membrane organelles that serve as the main sites of aerobic respiration in eukaryotic cells.",
+      "The inner membrane forms numerous infoldings called cristae towards the central matrix.",
+      "The matrix possesses a single circular DNA molecule, a few RNA molecules, and 70S ribosomes for protein synthesis.",
+      "Mitochondria produce cellular energy in the form of ATP and are therefore known as powerhouses of the cell.",
+      "Mitochondria divide by a process called fission."
+    ].join(" ");
+
+    const STOPWORDS = new Set([
+      "about", "above", "after", "again", "against", "almost", "along", "also", "although", "always",
+      "among", "another", "around", "because", "become", "becomes", "before", "being", "below",
+      "between", "both", "called", "cannot", "common", "consists", "contains", "could", "different",
+      "during", "each", "either", "every", "first", "forms", "found", "from", "general", "gives",
+      "great", "have", "having", "helps", "hence", "here", "however", "important", "include",
+      "includes", "inside", "into", "known", "large", "later", "like", "main", "major", "makes",
+      "many", "means", "more", "most", "much", "named", "near", "neither", "never", "next", "none",
+      "numerous", "occurs", "often", "only", "other", "others", "outside", "over", "part", "parts",
+      "place", "possess", "possesses", "present", "process", "produce", "produces", "rather",
+      "refers", "same", "second", "serve", "serves", "several", "should", "shows", "since", "single",
+      "small", "some", "specific", "still", "such", "system", "takes", "termed", "than", "that",
+      "their", "them", "then", "there", "therefore", "these", "they", "this", "those", "through",
+      "thus", "towards", "under", "until", "using", "usually", "various", "very", "water", "were",
+      "what", "when", "where", "which", "while", "with", "within", "without", "would"
+    ]);
+
+    function cloneDefaults() {
+      return DEFAULT_QUESTIONS.map((q) => ({ ...q, distractors: [...q.distractors] }));
+    }
+
+    function loadQuestions() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed.map((q, idx) => ({
+              id: q.id || `mcq_${idx}_${Date.now()}`,
+              subject: ["Biology", "Chemistry", "Physics"].includes(q.subject) ? q.subject : "Biology",
+              type: q.type === "Assertion-Reason" ? "Assertion-Reason" : "MCQ",
+              question: String(q.question || ""),
+              answer: String(q.answer || ""),
+              distractors: Array.isArray(q.distractors) ? q.distractors : [],
+              explanation: String(q.explanation || ""),
+              known: Boolean(q.known),
+              starred: Boolean(q.starred)
+            }));
+          }
+        }
+      } catch (err) {
+        // Fallback silently
+      }
+      return cloneDefaults();
+    }
+
+    function saveQuestions() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(questions));
+      } catch (err) {
+        // Ignore
+      }
+    }
+
+    function getTodayIso() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    function loadStats() {
+      const defaults = {
+        streak: 1,
+        lastStudyDate: getTodayIso(),
+        subjects: {
+          Biology: { correct: 0, total: 0 },
+          Chemistry: { correct: 0, total: 0 },
+          Physics: { correct: 0, total: 0 }
+        }
+      };
+      try {
+        const raw = localStorage.getItem(STATS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            return {
+              streak: Number(parsed.streak) || 1,
+              lastStudyDate: String(parsed.lastStudyDate || getTodayIso()),
+              subjects: {
+                Biology: parsed.subjects?.Biology || { correct: 0, total: 0 },
+                Chemistry: parsed.subjects?.Chemistry || { correct: 0, total: 0 },
+                Physics: parsed.subjects?.Physics || { correct: 0, total: 0 }
+              }
+            };
+          }
+        }
+      } catch (err) {
+        // Fallback
+      }
+      return defaults;
+    }
+
+    let studyStats = loadStats();
+
+    function saveStats() {
+      try {
+        localStorage.setItem(STATS_KEY, JSON.stringify(studyStats));
+      } catch (err) {
+        // Ignore
+      }
+    }
+
+    function recordStudyAttempt(subject, isCorrect) {
+      const today = getTodayIso();
+      if (studyStats.lastStudyDate !== today) {
+        const prev = new Date(studyStats.lastStudyDate);
+        const curr = new Date(today);
+        const diffDays = Math.round((curr - prev) / (1000 * 60 * 60 * 24));
+        studyStats.streak = diffDays === 1 ? studyStats.streak + 1 : 1;
+        studyStats.lastStudyDate = today;
+      }
+      const bucket = studyStats.subjects[subject] || (studyStats.subjects[subject] = { correct: 0, total: 0 });
+      bucket.total += 1;
+      if (isCorrect) bucket.correct += 1;
+      saveStats();
+    }
+
+    // 2. App state
+    let questions = loadQuestions();
+    let appMode = "mcq"; // "mcq" | "page" | "add"
+    let activeSubject = "All";
+    let onlyAssertionReason = false;
+    let onlyStillLearning = false;
+    let onlyStarred = false;
+
+    // Quiz & Exam Simulation state
+    let quizStyle = "practice"; // "practice" | "exam"
+    let quizQueue = [];
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizCorrect = 0;
+    let quizWrong = 0;
+    let quizSkipped = 0;
+    let quizAnswered = false;
+    let examOptionsByIndex = [];
+    let examChoices = {}; // { [index]: selectedOptionText }
+    let examSubmitted = false;
+    const QUESTION_SECONDS = 30;
+    let timerEnabled = true;
+    let timeLeft = QUESTION_SECONDS;
+    let questionTimerId = null;
+
+    // Page Generator, PDF & Camera state
+    let generatedDrafts = [];
+    let loadedPdfDoc = null;
+    let loadedPdfName = "";
+    let cameraStream = null;
+    let lastRawPhotoUrl = "";
+    let lastProcessedPhotoUrl = "";
+    let lastPhotoLabel = "NCERT Photo";
+    let photoRotationDeg = 0;
+    let showProcessedPreview = true;
+    let cropRect = null;
+    let isDraggingCrop = false;
+    let dragStart = null;
+    let previewBitmap = null;
+
+    // 3. DOM references
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    const mcqModeBtn = document.getElementById("mcqModeBtn");
+    const pageModeBtn = document.getElementById("pageModeBtn");
+    const addModeBtn = document.getElementById("addModeBtn");
+    const filterBarEl = document.getElementById("filterBar");
+    const mcqView = document.getElementById("mcqView");
+    const pageView = document.getElementById("pageView");
+    const addView = document.getElementById("addView");
+
+    const masteryTextEl = document.getElementById("masteryText");
+    const masteryFillEl = document.getElementById("masteryFill");
+    const exportBtn = document.getElementById("exportBtn");
+    const importBtn = document.getElementById("importBtn");
+    const importFileInput = document.getElementById("importFileInput");
+    const resetDeckBtn = document.getElementById("resetDeckBtn");
+    const deckNoticeEl = document.getElementById("deckNotice");
+    const streakPillEl = document.getElementById("streakPill");
+    const bioStatPillEl = document.getElementById("bioStatPill");
+    const chemStatPillEl = document.getElementById("chemStatPill");
+    const physStatPillEl = document.getElementById("physStatPill");
+
+    const subjectTabsEl = document.getElementById("subjectTabs");
+    const arOnlyBtn = document.getElementById("arOnlyBtn");
+    const learningOnlyBtn = document.getElementById("learningOnlyBtn");
+    const starredOnlyBtn = document.getElementById("starredOnlyBtn");
+
+    const mcqScoreText = document.getElementById("mcqScoreText");
+    const mcqAccuracyText = document.getElementById("mcqAccuracyText");
+    const mcqProgressText = document.getElementById("mcqProgressText");
+    const mcqCardEl = document.getElementById("mcqCard");
+    const mcqSummaryEl = document.getElementById("mcqSummary");
+    const mcqSubjectTagEl = document.getElementById("mcqSubjectTag");
+    const mcqTypeTagEl = document.getElementById("mcqTypeTag");
+    const mcqTimerBadge = document.getElementById("mcqTimerBadge");
+    const timerToggleBtn = document.getElementById("timerToggleBtn");
+    const mcqStarBtn = document.getElementById("mcqStarBtn");
+    const mcqDeleteBtn = document.getElementById("mcqDeleteBtn");
+    const restartQuizBtn = document.getElementById("restartQuizBtn");
+    const mcqQuestionText = document.getElementById("mcqQuestionText");
+    const mcqOptionsEl = document.getElementById("mcqOptions");
+    const mcqFeedbackEl = document.getElementById("mcqFeedback");
+    const practiceStyleBtn = document.getElementById("practiceStyleBtn");
+    const examStyleBtn = document.getElementById("examStyleBtn");
+    const examPaletteEl = document.getElementById("examPalette");
+    const practiceActionsEl = document.getElementById("practiceActions");
+    const examActionsWrapEl = document.getElementById("examActionsWrap");
+    const examPrevBtn = document.getElementById("examPrevBtn");
+    const examClearBtn = document.getElementById("examClearBtn");
+    const examNextBtn = document.getElementById("examNextBtn");
+    const submitExamBtn = document.getElementById("submitExamBtn");
+    const mcqSkipBtn = document.getElementById("mcqSkipBtn");
+    const mcqNextBtn = document.getElementById("mcqNextBtn");
+    const playAgainBtn = document.getElementById("playAgainBtn");
+    const summaryTitleLabel = document.getElementById("summaryTitleLabel");
+    const summaryScoreText = document.getElementById("summaryScoreText");
+    const summaryMetaText = document.getElementById("summaryMetaText");
+    const examReviewListEl = document.getElementById("examReviewList");
+
+    const takePhotoBtn = document.getElementById("takePhotoBtn");
+    const openCameraBtn = document.getElementById("openCameraBtn");
+    const cameraPhotoInput = document.getElementById("cameraPhotoInput");
+    const ocrEnhanceSelect = document.getElementById("ocrEnhanceSelect");
+    const ocrLayoutSelect = document.getElementById("ocrLayoutSelect");
+    const cameraStatusText = document.getElementById("cameraStatusText");
+    const ocrConfidenceBadge = document.getElementById("ocrConfidenceBadge");
+    const liveCameraWrap = document.getElementById("liveCameraWrap");
+    const cameraVideo = document.getElementById("cameraVideo");
+    const capturePhotoBtn = document.getElementById("capturePhotoBtn");
+    const closeCameraBtn = document.getElementById("closeCameraBtn");
+    const photoPreviewWrap = document.getElementById("photoPreviewWrap");
+    const cropCanvas = document.getElementById("cropCanvas");
+    const scanCropBtn = document.getElementById("scanCropBtn");
+    const clearCropBtn = document.getElementById("clearCropBtn");
+    const rotatePhotoBtn = document.getElementById("rotatePhotoBtn");
+    const toggleProcessedBtn = document.getElementById("toggleProcessedBtn");
+    const rescanPhotoBtn = document.getElementById("rescanPhotoBtn");
+    const captureCanvas = document.getElementById("captureCanvas");
+
+    const uploadPdfBtn = document.getElementById("uploadPdfBtn");
+    const pdfFileInput = document.getElementById("pdfFileInput");
+    const pdfStatusText = document.getElementById("pdfStatusText");
+    const pdfPageNumInput = document.getElementById("pdfPageNumInput");
+    const extractPdfPageBtn = document.getElementById("extractPdfPageBtn");
+    const pdfSearchInput = document.getElementById("pdfSearchInput");
+    const pdfSearchBtn = document.getElementById("pdfSearchBtn");
+    const pdfMatchesEl = document.getElementById("pdfMatchesEl");
+    const loadSampleBtn = document.getElementById("loadSampleBtn");
+
+    const pageGeneratorForm = document.getElementById("pageGeneratorForm");
+    const pageSubjectInput = document.getElementById("pageSubjectInput");
+    const symbolBarEl = document.getElementById("symbolBar");
+    const ncertPageInput = document.getElementById("ncertPageInput");
+    const pageFeedbackEl = document.getElementById("pageFeedback");
+    const generatedPreviewPanel = document.getElementById("generatedPreviewPanel");
+    const generatedCountTitle = document.getElementById("generatedCountTitle");
+    const generatedListEl = document.getElementById("generatedList");
+    const addGeneratedToBankBtn = document.getElementById("addGeneratedToBankBtn");
+    const quizGeneratedNowBtn = document.getElementById("quizGeneratedNowBtn");
+
+    const addMcqForm = document.getElementById("addMcqForm");
+    const subjectInput = document.getElementById("subjectInput");
+    const typeInput = document.getElementById("typeInput");
+    const questionInput = document.getElementById("questionInput");
+    const answerInput = document.getElementById("answerInput");
+    const distractor1Input = document.getElementById("distractor1Input");
+    const distractor2Input = document.getElementById("distractor2Input");
+    const distractor3Input = document.getElementById("distractor3Input");
+    const explanationInput = document.getElementById("explanationInput");
+    const formFeedbackEl = document.getElementById("formFeedback");
+
+    function initTheme() {
+      try {
+        if (localStorage.getItem(THEME_KEY) === "dark") {
+          document.body.classList.add("dark");
+        }
+      } catch (err) {
+        // Ignore
+      }
+      themeToggleBtn.textContent = document.body.classList.contains("dark") ? "Light Mode" : "Dark Mode";
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle("dark");
+      themeToggleBtn.textContent = isDark ? "Light Mode" : "Dark Mode";
+      try {
+        localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+      } catch (err) {
+        // Ignore
+      }
+    }
+
+    function subjectClass(subject) {
+      if (subject === "Biology") return "bio";
+      if (subject === "Chemistry") return "chem";
+      if (subject === "Physics") return "phys";
+      return "";
+    }
+
+    function normalizeAnswer(str) {
+      return String(str)
+        .toLowerCase()
+        .replace(/[\[\]().,'"`]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function shuffleCopy(list) {
+      const copy = [...list];
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getFilteredQuestions() {
+      return questions.filter((q) => {
+        const subOk = activeSubject === "All" || q.subject === activeSubject;
+        const arOk = !onlyAssertionReason || q.type === "Assertion-Reason";
+        const learnOk = !onlyStillLearning || !q.known;
+        const starOk = !onlyStarred || Boolean(q.starred);
+        return subOk && arOk && learnOk && starOk;
+      });
+    }
+
+    let deckNoticeTimer = null;
+    function showDeckNotice(message) {
+      deckNoticeEl.textContent = message;
+      deckNoticeEl.classList.remove("hidden");
+      clearTimeout(deckNoticeTimer);
+      deckNoticeTimer = setTimeout(() => {
+        deckNoticeEl.classList.add("hidden");
+      }, 3200);
+    }
+
+    function renderHeaderAndStats() {
+      const totalAll = questions.length;
+      const knownAll = questions.filter((q) => q.known).length;
+      const percent = totalAll === 0 ? 0 : Math.round((knownAll / totalAll) * 100);
+
+      masteryTextEl.textContent = `Mastered: ${knownAll} of ${totalAll} (${percent}%)`;
+      masteryFillEl.style.width = `${percent}%`;
+
+      const s = studyStats.streak;
+      streakPillEl.textContent = `Streak: ${s} ${s === 1 ? "day" : "days"}`;
+      const fmtSub = (label, key) => {
+        const b = studyStats.subjects[key];
+        if (!b || b.total === 0) return `${label}: —`;
+        return `${label}: ${Math.round((b.correct / b.total) * 100)}%`;
+      };
+      bioStatPillEl.textContent = fmtSub("Bio", "Biology");
+      chemStatPillEl.textContent = fmtSub("Chem", "Chemistry");
+      physStatPillEl.textContent = fmtSub("Phys", "Physics");
+
+      subjectTabsEl.querySelectorAll(".chip").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.subject === activeSubject);
+      });
+      arOnlyBtn.classList.toggle("is-active", onlyAssertionReason);
+      learningOnlyBtn.classList.toggle("is-active", onlyStillLearning);
+      starredOnlyBtn.classList.toggle("is-active", onlyStarred);
+
+      mcqModeBtn.classList.toggle("is-active", appMode === "mcq");
+      mcqModeBtn.setAttribute("aria-selected", String(appMode === "mcq"));
+      pageModeBtn.classList.toggle("is-active", appMode === "page");
+      pageModeBtn.setAttribute("aria-selected", String(appMode === "page"));
+      addModeBtn.classList.toggle("is-active", appMode === "add");
+      addModeBtn.setAttribute("aria-selected", String(appMode === "add"));
+
+      filterBarEl.classList.toggle("hidden", appMode !== "mcq");
+      mcqView.classList.toggle("hidden", appMode !== "mcq");
+      pageView.classList.toggle("hidden", appMode !== "page");
+      addView.classList.toggle("hidden", appMode !== "add");
+    }
+
+    // 4. NEET MCQ Quiz Engine
+    function buildOptionsForQuestion(item) {
+      const pool = [];
+      const seen = new Set([normalizeAnswer(item.answer)]);
+
+      const addCandidate = (text) => {
+        const clean = String(text || "").trim();
+        const norm = normalizeAnswer(clean);
+        if (clean && !seen.has(norm)) {
+          seen.add(norm);
+          pool.push(clean);
+        }
+      };
+
+      (item.distractors || []).forEach(addCandidate);
+
+      if (pool.length < 3) {
+        shuffleCopy(questions)
+          .filter((q) => q.subject === item.subject && q.type === item.type)
+          .forEach((q) => {
+            if (pool.length < 3) addCandidate(q.answer);
+          });
+      }
+      if (pool.length < 3) {
+        shuffleCopy(questions).forEach((q) => {
+          if (pool.length < 3) addCandidate(q.answer);
+        });
+      }
+
+      const fallbacks = ["None of the above", "All of the above", "Cannot be determined"];
+      fallbacks.forEach((f) => {
+        if (pool.length < 3) addCandidate(f);
+      });
+
+      return shuffleCopy([item.answer, ...pool.slice(0, 3)]);
+    }
+
+    function stopQuestionTimer() {
+      if (questionTimerId !== null) {
+        clearInterval(questionTimerId);
+        questionTimerId = null;
+      }
+    }
+
+    function formatTimeClock(sec) {
+      const s = Math.max(0, sec);
+      if (quizStyle === "exam") {
+        const mins = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${String(mins).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+      }
+      return `${s}s`;
+    }
+
+    function updateTimerBadge() {
+      timerToggleBtn.textContent = timerEnabled ? "Timer: On" : "Timer: Off";
+      if (!timerEnabled) {
+        mcqTimerBadge.textContent = "Untimed";
+        mcqTimerBadge.className = "timer-pill is-off";
+        return;
+      }
+      mcqTimerBadge.textContent = formatTimeClock(timeLeft);
+      const urgentThreshold = quizStyle === "exam" ? 30 : 10;
+      mcqTimerBadge.className = timeLeft <= urgentThreshold ? "timer-pill is-urgent" : "timer-pill";
+    }
+
+    function startQuestionTimer() {
+      stopQuestionTimer();
+      if (quizStyle === "practice") {
+        timeLeft = QUESTION_SECONDS;
+      }
+      updateTimerBadge();
+      if (!timerEnabled || appMode !== "mcq" || quizQueue.length === 0) return;
+      if (quizStyle === "practice" && (quizAnswered || quizIndex >= quizQueue.length)) return;
+      if (quizStyle === "exam" && examSubmitted) return;
+
+      questionTimerId = setInterval(() => {
+        timeLeft -= 1;
+        updateTimerBadge();
+        if (timeLeft <= 0) {
+          stopQuestionTimer();
+          if (quizStyle === "exam") {
+            submitExam();
+          } else {
+            handleTimeUp();
+          }
+        }
+      }, 1000);
+    }
+
+    function handleTimeUp() {
+      if (quizAnswered || quizIndex >= quizQueue.length) return;
+      quizAnswered = true;
+      quizSkipped += 1;
+
+      const currentQ = quizQueue[quizIndex];
+      mcqOptionsEl.querySelectorAll(".mcq-option").forEach((btn) => {
+        btn.disabled = true;
+        if (normalizeAnswer(btn.dataset.option) === normalizeAnswer(currentQ.answer)) {
+          btn.classList.add("is-correct");
+        }
+      });
+
+      mcqFeedbackEl.className = "quiz-feedback is-skipped";
+      mcqFeedbackEl.textContent = `Time's up (0 marks) — NCERT answer: ${currentQ.answer}. ${currentQ.explanation || ""}`;
+      mcqSkipBtn.disabled = true;
+      mcqNextBtn.disabled = false;
+    }
+
+    function renderExamPalette() {
+      if (quizStyle !== "exam" || examSubmitted || quizQueue.length === 0) {
+        examPaletteEl.classList.add("hidden");
+        return;
+      }
+      examPaletteEl.classList.remove("hidden");
+      examPaletteEl.innerHTML = "";
+      quizQueue.forEach((_, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pal-btn";
+        if (examChoices[idx]) btn.classList.add("is-answered");
+        if (idx === quizIndex) btn.classList.add("is-current");
+        btn.textContent = String(idx + 1);
+        btn.addEventListener("click", () => {
+          quizIndex = idx;
+          renderQuiz();
+        });
+        examPaletteEl.appendChild(btn);
+      });
+    }
+
+    function submitExam() {
+      if (examSubmitted || quizQueue.length === 0) return;
+      stopQuestionTimer();
+      examSubmitted = true;
+
+      quizScore = 0;
+      quizCorrect = 0;
+      quizWrong = 0;
+      quizSkipped = 0;
+
+      examReviewListEl.innerHTML = "";
+      quizQueue.forEach((q, idx) => {
+        const chosen = examChoices[idx] || "";
+        let status = "skip";
+        if (!chosen) {
+          quizSkipped += 1;
+        } else if (normalizeAnswer(chosen) === normalizeAnswer(q.answer)) {
+          quizCorrect += 1;
+          quizScore += 4;
+          q.known = true;
+          status = "ok";
+          recordStudyAttempt(q.subject, true);
+        } else {
+          quizWrong += 1;
+          quizScore -= 1;
+          q.known = false;
+          status = "bad";
+          recordStudyAttempt(q.subject, false);
+        }
+
+        const row = document.createElement("div");
+        row.className = `review-item ${status === "ok" ? "is-correct" : status === "bad" ? "is-wrong" : "is-skipped"}`;
+
+        const head = document.createElement("div");
+        head.className = `review-status ${status}`;
+        head.textContent =
+          status === "ok"
+            ? `Q${idx + 1} • Correct (+4)`
+            : status === "bad"
+              ? `Q${idx + 1} • Wrong (−1) — You picked: ${chosen}`
+              : `Q${idx + 1} • Unattempted (0)`;
+
+        const qLine = document.createElement("div");
+        qLine.textContent = q.question;
+
+        const ansLine = document.createElement("div");
+        ansLine.innerHTML = `<strong>NCERT Answer:</strong> `;
+        ansLine.appendChild(document.createTextNode(q.answer));
+
+        row.appendChild(head);
+        row.appendChild(qLine);
+        row.appendChild(ansLine);
+
+        if (q.explanation) {
+          const expLine = document.createElement("div");
+          expLine.style.color = "var(--muted)";
+          expLine.textContent = q.explanation;
+          row.appendChild(expLine);
+        }
+        examReviewListEl.appendChild(row);
+      });
+
+      saveQuestions();
+      renderQuiz();
+    }
+
+    function startQuiz(customQueue) {
+      stopQuestionTimer();
+      quizQueue = shuffleCopy(Array.isArray(customQueue) ? customQueue : getFilteredQuestions());
+      quizIndex = 0;
+      quizScore = 0;
+      quizCorrect = 0;
+      quizWrong = 0;
+      quizSkipped = 0;
+      quizAnswered = false;
+      examChoices = {};
+      examSubmitted = false;
+      examOptionsByIndex = quizQueue.map((q) => buildOptionsForQuestion(q));
+      timeLeft = quizStyle === "exam" ? Math.max(60, quizQueue.length * 60) : QUESTION_SECONDS;
+      renderQuiz();
+      if (quizStyle === "exam") {
+        startQuestionTimer();
+      }
+    }
+
+    function renderQuiz() {
+      renderHeaderAndStats();
+      practiceStyleBtn.classList.toggle("is-active", quizStyle === "practice");
+      examStyleBtn.classList.toggle("is-active", quizStyle === "exam");
+      practiceActionsEl.classList.toggle("hidden", quizStyle !== "practice");
+      examActionsWrapEl.classList.toggle("hidden", quizStyle !== "exam");
+
+      const attempted = quizCorrect + quizWrong;
+      const accuracy = attempted === 0 ? "—" : `${Math.round((quizCorrect / attempted) * 100)}%`;
+
+      if (quizStyle === "exam" && !examSubmitted) {
+        const answeredCount = Object.keys(examChoices).length;
+        mcqScoreText.textContent = `${answeredCount} ans`;
+        mcqAccuracyText.textContent = "Hidden";
+      } else {
+        mcqScoreText.textContent = quizScore > 0 ? `+${quizScore}` : String(quizScore);
+        mcqAccuracyText.textContent = accuracy;
+      }
+
+      if (quizQueue.length === 0) {
+        stopQuestionTimer();
+        updateTimerBadge();
+        examPaletteEl.classList.add("hidden");
+        mcqCardEl.classList.remove("hidden");
+        mcqSummaryEl.classList.add("hidden");
+        mcqProgressText.textContent = "0 / 0";
+        mcqSubjectTagEl.textContent = activeSubject;
+        mcqSubjectTagEl.className = `subject-tag ${subjectClass(activeSubject)}`;
+        mcqTypeTagEl.textContent = "Empty";
+        mcqQuestionText.textContent = "No MCQs match this filter — switch filters above, scan an NCERT page, or add a question!";
+        mcqOptionsEl.innerHTML = "";
+        mcqFeedbackEl.className = "quiz-feedback";
+        mcqFeedbackEl.textContent = "";
+        mcqStarBtn.disabled = true;
+        mcqDeleteBtn.disabled = true;
+        mcqSkipBtn.disabled = true;
+        mcqNextBtn.disabled = true;
+        examPrevBtn.disabled = true;
+        examClearBtn.disabled = true;
+        examNextBtn.disabled = true;
+        submitExamBtn.disabled = true;
+        return;
+      }
+
+      const isComplete = quizStyle === "exam" ? examSubmitted : quizIndex >= quizQueue.length;
+      if (isComplete) {
+        stopQuestionTimer();
+        examPaletteEl.classList.add("hidden");
+        const maxMarks = quizQueue.length * 4;
+        mcqCardEl.classList.add("hidden");
+        mcqSummaryEl.classList.remove("hidden");
+        mcqProgressText.textContent = `${quizQueue.length} / ${quizQueue.length}`;
+        summaryTitleLabel.textContent = quizStyle === "exam" ? "NEET Exam Scorecard & Review" : "NEET Practice Complete";
+        summaryScoreText.textContent = `${quizScore} / ${maxMarks}`;
+        summaryMetaText.textContent =
+          `Correct: ${quizCorrect} (+${quizCorrect * 4}) • Wrong: ${quizWrong} (−${quizWrong}) • Skipped: ${quizSkipped} • Accuracy: ${accuracy}`;
+        examReviewListEl.classList.toggle("hidden", quizStyle !== "exam");
+        return;
+      }
+
+      mcqCardEl.classList.remove("hidden");
+      mcqSummaryEl.classList.add("hidden");
+      examReviewListEl.classList.add("hidden");
+      renderExamPalette();
+
+      const currentQ = quizQueue[quizIndex];
+      mcqProgressText.textContent = `${quizIndex + 1} / ${quizQueue.length}`;
+      mcqSubjectTagEl.textContent = currentQ.subject;
+      mcqSubjectTagEl.className = `subject-tag ${subjectClass(currentQ.subject)}`;
+      mcqTypeTagEl.textContent = currentQ.type === "Assertion-Reason" ? "Assertion–Reason" : "MCQ";
+      mcqQuestionText.textContent = currentQ.question;
+
+      mcqStarBtn.disabled = false;
+      mcqStarBtn.classList.toggle("is-starred", Boolean(currentQ.starred));
+      mcqStarBtn.textContent = currentQ.starred ? "★ Starred" : "☆ Star";
+      mcqDeleteBtn.disabled = quizStyle === "exam";
+
+      if (quizStyle === "exam") {
+        const options = examOptionsByIndex[quizIndex] || buildOptionsForQuestion(currentQ);
+        const chosen = examChoices[quizIndex] || "";
+        mcqFeedbackEl.className = "quiz-feedback";
+        mcqFeedbackEl.textContent = "";
+        examPrevBtn.disabled = quizIndex === 0;
+        examClearBtn.disabled = !chosen;
+        examNextBtn.disabled = quizIndex === quizQueue.length - 1;
+        submitExamBtn.disabled = false;
+
+        const letters = ["A", "B", "C", "D"];
+        mcqOptionsEl.innerHTML = "";
+        options.forEach((optText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mcq-option";
+          if (chosen && normalizeAnswer(chosen) === normalizeAnswer(optText)) {
+            btn.classList.add("is-selected");
+          }
+
+          const badge = document.createElement("span");
+          badge.className = "opt-letter";
+          badge.textContent = letters[idx];
+
+          const label = document.createElement("span");
+          label.textContent = optText;
+
+          btn.appendChild(badge);
+          btn.appendChild(label);
+          btn.addEventListener("click", () => {
+            examChoices[quizIndex] = optText;
+            renderQuiz();
+          });
+          mcqOptionsEl.appendChild(btn);
+        });
+        updateTimerBadge();
+      } else if (!quizAnswered) {
+        const options = buildOptionsForQuestion(currentQ);
+        mcqFeedbackEl.className = "quiz-feedback";
+        mcqFeedbackEl.textContent = "";
+        mcqSkipBtn.disabled = false;
+        mcqNextBtn.disabled = true;
+        mcqNextBtn.textContent = quizIndex === quizQueue.length - 1 ? "See Final Score →" : "Next Question →";
+
+        const letters = ["A", "B", "C", "D"];
+        mcqOptionsEl.innerHTML = "";
+        options.forEach((optText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mcq-option";
+          btn.dataset.option = optText;
+
+          const badge = document.createElement("span");
+          badge.className = "opt-letter";
+          badge.textContent = letters[idx];
+
+          const label = document.createElement("span");
+          label.textContent = optText;
+
+          btn.appendChild(badge);
+          btn.appendChild(label);
+          btn.addEventListener("click", () => handleSelectMcqOption(optText, btn));
+          mcqOptionsEl.appendChild(btn);
+        });
+        startQuestionTimer();
+      }
+    }
+
+    function handleSelectMcqOption(selectedText, clickedBtn) {
+      if (quizAnswered) return;
+      stopQuestionTimer();
+      quizAnswered = true;
+
+      const currentQ = quizQueue[quizIndex];
+      const isCorrect = normalizeAnswer(selectedText) === normalizeAnswer(currentQ.answer);
+
+      mcqOptionsEl.querySelectorAll(".mcq-option").forEach((btn) => {
+        btn.disabled = true;
+        if (normalizeAnswer(btn.dataset.option) === normalizeAnswer(currentQ.answer)) {
+          btn.classList.add("is-correct");
+        }
+      });
+
+      recordStudyAttempt(currentQ.subject, isCorrect);
+      if (isCorrect) {
+        quizScore += 4;
+        quizCorrect += 1;
+        currentQ.known = true;
+        mcqFeedbackEl.className = "quiz-feedback is-correct";
+        mcqFeedbackEl.textContent = `✓ Your answer is correct! (+4) ${currentQ.explanation || ""}`;
+      } else {
+        quizScore -= 1;
+        quizWrong += 1;
+        clickedBtn.classList.add("is-wrong");
+        currentQ.known = false;
+        mcqFeedbackEl.className = "quiz-feedback is-wrong";
+        mcqFeedbackEl.textContent = `✗ Wrong (−1) — Correct NCERT answer: ${currentQ.answer}. ${currentQ.explanation || ""}`;
+      }
+
+      saveQuestions();
+      renderHeaderAndStats();
+
+      const attempted = quizCorrect + quizWrong;
+      mcqScoreText.textContent = quizScore > 0 ? `+${quizScore}` : String(quizScore);
+      mcqAccuracyText.textContent = `${Math.round((quizCorrect / attempted) * 100)}%`;
+      mcqSkipBtn.disabled = true;
+      mcqNextBtn.disabled = false;
+    }
+
+    function handleSkipMcq() {
+      if (quizAnswered || quizIndex >= quizQueue.length) return;
+      stopQuestionTimer();
+      quizAnswered = true;
+      quizSkipped += 1;
+
+      const currentQ = quizQueue[quizIndex];
+      mcqOptionsEl.querySelectorAll(".mcq-option").forEach((btn) => {
+        btn.disabled = true;
+        if (normalizeAnswer(btn.dataset.option) === normalizeAnswer(currentQ.answer)) {
+          btn.classList.add("is-correct");
+        }
+      });
+
+      mcqFeedbackEl.className = "quiz-feedback is-skipped";
+      mcqFeedbackEl.textContent = `Skipped (0 marks) — NCERT answer: ${currentQ.answer}. ${currentQ.explanation || ""}`;
+      mcqSkipBtn.disabled = true;
+      mcqNextBtn.disabled = false;
+    }
+
+    function handleNextMcq() {
+      if (!quizAnswered) return;
+      quizIndex += 1;
+      quizAnswered = false;
+      renderQuiz();
+    }
+
+    function handleDeleteCurrentMcq() {
+      if (quizIndex >= quizQueue.length) return;
+      stopQuestionTimer();
+      const targetId = quizQueue[quizIndex].id;
+      const idx = questions.findIndex((q) => q.id === targetId);
+      if (idx !== -1) questions.splice(idx, 1);
+      quizQueue.splice(quizIndex, 1);
+      quizAnswered = false;
+      saveQuestions();
+      renderQuiz();
+      showDeckNotice("Question deleted from bank.");
+    }
+
+    // 5. NCERT Page Text -> MCQ Generator
+    function extractTermPool(text) {
+      const terms = [];
+      const seen = new Set();
+      const matches = text.match(/\b[A-Za-z0-9][A-Za-z0-9\-°%]*\b/g) || [];
+      matches.forEach((word) => {
+        const clean = word.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9%°]+$/g, "");
+        const lower = clean.toLowerCase();
+        const isAcronym = /^[A-Z0-9]{2,6}$/.test(clean);
+        const isNumberUnit = /\d/.test(clean) && clean.length >= 2;
+        const isDomainWord = clean.length >= 6 && !STOPWORDS.has(lower);
+        if ((isAcronym || isNumberUnit || isDomainWord) && !seen.has(lower)) {
+          seen.add(lower);
+          terms.push(clean);
+        }
+      });
+      return terms;
+    }
+
+    function pickAnswerFromSentence(sentence) {
+      const calledMatch = sentence.match(/\b(?:called|known as|termed|named)\s+(?:the\s+)?([A-Za-z0-9][A-Za-z0-9\-]*(?:\s+[A-Za-z0-9\-]+)?)/i);
+      if (calledMatch && calledMatch[1]) {
+        const candidate = calledMatch[1].trim().replace(/[.,;:!?]+$/, "");
+        if (candidate.length >= 3 && !STOPWORDS.has(candidate.toLowerCase())) {
+          return candidate;
+        }
+      }
+      const numMatch = sentence.match(/\b(\d+(?:\.\d+)?\s?(?:S|K|°C|°|%|nm|mm|cm|m|kg|g|ATP|Hz|V|A|mol)?)\b/);
+      if (numMatch && numMatch[1] && numMatch[1].trim().length >= 2) {
+        return numMatch[1].trim();
+      }
+      const acronymMatch = sentence.match(/\b([A-Z]{2,}[a-z0-9]*)\b/);
+      if (acronymMatch && acronymMatch[1]) {
+        return acronymMatch[1];
+      }
+      const subjectMatch = sentence.match(/^([A-Z][a-zA-Z0-9\-]{4,})\s+(?:is|are)\b/);
+      if (subjectMatch && subjectMatch[1] && !STOPWORDS.has(subjectMatch[1].toLowerCase())) {
+        return subjectMatch[1];
+      }
+      const words = sentence.match(/\b[A-Za-z]{6,}\b/g) || [];
+      const candidates = words.filter((w) => !STOPWORDS.has(w.toLowerCase()));
+      if (candidates.length > 0) {
+        candidates.sort((a, b) => b.length - a.length);
+        return candidates[0];
+      }
+      return null;
+    }
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function generateQuestionsFromText(rawText, subject) {
+      const cleaned = rawText.replace(/\s+/g, " ").trim();
+      const rawSentences = cleaned
+        .split(/(?<=[.!?])\s+|\n+/)
+        .map((s) => s.trim())
+        .filter((s) => s.length >= 22);
+
+      const pageTerms = extractTermPool(cleaned);
+      const usedAnswers = new Set();
+      const results = [];
+
+      for (const sentence of rawSentences) {
+        if (results.length >= 15) break;
+        const answer = pickAnswerFromSentence(sentence);
+        if (!answer) continue;
+
+        const normAns = normalizeAnswer(answer);
+        if (!normAns || usedAnswers.has(normAns)) continue;
+
+        const pattern = new RegExp(`\\b${escapeRegExp(answer)}\\b`);
+        if (!pattern.test(sentence)) continue;
+
+        const blanked = sentence.replace(pattern, "_______");
+        usedAnswers.add(normAns);
+
+        const distractors = shuffleCopy(
+          pageTerms.filter((t) => normalizeAnswer(t) !== normAns)
+        ).slice(0, 3);
+
+        results.push({
+          id: `page_${Date.now()}_${results.length}`,
+          subject,
+          type: "MCQ",
+          question: `Complete the NCERT line: ${blanked}`,
+          answer,
+          distractors,
+          explanation: `NCERT line: "${sentence}"`,
+          known: false,
+          starred: false
+        });
+      }
+
+      return results;
+    }
+
+    function renderGeneratedPreview() {
+      if (generatedDrafts.length === 0) {
+        generatedPreviewPanel.classList.add("hidden");
+        return;
+      }
+
+      generatedPreviewPanel.classList.remove("hidden");
+      generatedCountTitle.textContent = `Generated ${generatedDrafts.length} NEET MCQs`;
+      generatedListEl.innerHTML = "";
+
+      generatedDrafts.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "gen-item";
+
+        const top = document.createElement("div");
+        top.className = "gen-item-top";
+
+        const qEl = document.createElement("p");
+        qEl.className = "gen-q";
+        qEl.textContent = `${idx + 1}. ${item.question}`;
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "btn-small btn-danger";
+        removeBtn.textContent = "Remove";
+        removeBtn.addEventListener("click", () => {
+          generatedDrafts.splice(idx, 1);
+          renderGeneratedPreview();
+        });
+
+        top.appendChild(qEl);
+        top.appendChild(removeBtn);
+
+        const aEl = document.createElement("p");
+        aEl.className = "gen-a";
+        aEl.textContent = `Correct Answer: ${item.answer}`;
+
+        card.appendChild(top);
+        card.appendChild(aEl);
+        generatedListEl.appendChild(card);
+      });
+    }
+
+    function runPageGeneration(sourceLabel) {
+      const text = ncertPageInput.value.trim();
+      const subject = pageSubjectInput.value;
+
+      if (text.length < 30) {
+        pageFeedbackEl.textContent = "Please paste at least one full NCERT sentence or paragraph.";
+        return;
+      }
+
+      generatedDrafts = generateQuestionsFromText(text, subject);
+      if (generatedDrafts.length === 0) {
+        pageFeedbackEl.textContent = "Could not extract MCQs — try a page with more descriptive NCERT sentences.";
+        renderGeneratedPreview();
+        return;
+      }
+
+      const prefix = sourceLabel ? `From ${sourceLabel}: ` : "";
+      pageFeedbackEl.textContent = `${prefix}Created ${generatedDrafts.length} NEET MCQs!`;
+      renderGeneratedPreview();
+    }
+
+    function commitGeneratedQuestions() {
+      if (generatedDrafts.length === 0) return [];
+      const added = generatedDrafts.map((q) => ({ ...q, distractors: [...q.distractors] }));
+      questions.push(...added);
+      saveQuestions();
+      generatedDrafts = [];
+      renderGeneratedPreview();
+      return added;
+    }
+
+    // 6. PDF Upload, Page Extract & Keyword Search
+    async function handlePdfUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      if (typeof window.pdfjsLib === "undefined") {
+        pdfStatusText.textContent = "PDF reader library is still loading or offline. Try pasting the text below.";
+        return;
+      }
+
+      pdfStatusText.textContent = `Loading ${file.name}...`;
+      pdfPageNumInput.disabled = true;
+      extractPdfPageBtn.disabled = true;
+
+      try {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        const buffer = await file.arrayBuffer();
+        const loadingTask = window.pdfjsLib.getDocument({
+          data: new Uint8Array(buffer),
+          disableWorker: true
+        });
+        loadedPdfDoc = await loadingTask.promise;
+        loadedPdfName = file.name;
+
+        pdfPageNumInput.max = String(loadedPdfDoc.numPages);
+        pdfPageNumInput.value = "1";
+        pdfPageNumInput.disabled = false;
+        extractPdfPageBtn.disabled = false;
+        pdfSearchInput.disabled = false;
+        pdfSearchBtn.disabled = false;
+        pdfMatchesEl.innerHTML = "";
+        pdfStatusText.textContent = `Loaded: ${loadedPdfName} (${loadedPdfDoc.numPages} pages)`;
+        pageFeedbackEl.textContent = `Enter any page number (1–${loadedPdfDoc.numPages}) and click Extract Page & Generate.`;
+      } catch (err) {
+        loadedPdfDoc = null;
+        pdfStatusText.textContent = "Could not read that PDF file. Make sure it is not password-protected.";
+      } finally {
+        pdfFileInput.value = "";
+      }
+    }
+
+    async function handleExtractPdfPage() {
+      if (!loadedPdfDoc) {
+        pageFeedbackEl.textContent = "Upload an NCERT PDF first.";
+        return;
+      }
+
+      const pageNum = parseInt(pdfPageNumInput.value, 10);
+      if (Number.isNaN(pageNum) || pageNum < 1 || pageNum > loadedPdfDoc.numPages) {
+        pageFeedbackEl.textContent = `Please enter a valid page number between 1 and ${loadedPdfDoc.numPages}.`;
+        return;
+      }
+
+      extractPdfPageBtn.disabled = true;
+      pageFeedbackEl.textContent = `Reading page ${pageNum} of ${loadedPdfName}...`;
+
+      try {
+        const page = await loadedPdfDoc.getPage(pageNum);
+        const textContent = await page.getTextContent();
+        const extracted = textContent.items
+          .map((item) => (typeof item.str === "string" ? item.str : ""))
+          .join(" ")
+          .replace(/\s+/g, " ")
+          .trim();
+
+        if (extracted.length < 30) {
+          ncertPageInput.value = extracted;
+          pageFeedbackEl.textContent =
+            `Page ${pageNum} has very little selectable text (it may be a scanned image). Try another page or upload a photo above.`;
+          return;
+        }
+
+        ncertPageInput.value = extracted;
+        runPageGeneration(`Page ${pageNum}`);
+      } catch (err) {
+        pageFeedbackEl.textContent = `Could not extract text from page ${pageNum}.`;
+      } finally {
+        extractPdfPageBtn.disabled = false;
+      }
+    }
+
+    async function handleSearchPdf() {
+      if (!loadedPdfDoc) return;
+      const query = pdfSearchInput.value.trim().toLowerCase();
+      if (query.length < 2) {
+        pageFeedbackEl.textContent = "Type at least 2 letters to search inside the PDF.";
+        return;
+      }
+
+      pdfSearchBtn.disabled = true;
+      pdfMatchesEl.innerHTML = "";
+      pageFeedbackEl.textContent = `Searching "${query}" across ${loadedPdfDoc.numPages} pages...`;
+
+      const matchingPages = [];
+      try {
+        for (let p = 1; p <= loadedPdfDoc.numPages; p += 1) {
+          const page = await loadedPdfDoc.getPage(p);
+          const content = await page.getTextContent();
+          const text = content.items.map((item) => item.str || "").join(" ").toLowerCase();
+          if (text.includes(query)) {
+            matchingPages.push(p);
+            if (matchingPages.length >= 12) break;
+          }
+        }
+
+        if (matchingPages.length === 0) {
+          pageFeedbackEl.textContent = `No pages matched "${query}".`;
+          return;
+        }
+
+        pageFeedbackEl.textContent = `Found "${query}" on ${matchingPages.length} page(s) — tap a page to generate MCQs:`;
+        matchingPages.forEach((p) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "chip";
+          chip.textContent = `Page ${p}`;
+          chip.addEventListener("click", () => {
+            pdfPageNumInput.value = String(p);
+            handleExtractPdfPage();
+          });
+          pdfMatchesEl.appendChild(chip);
+        });
+      } catch (err) {
+        pageFeedbackEl.textContent = "Could not finish searching that PDF.";
+      } finally {
+        pdfSearchBtn.disabled = false;
+      }
+    }
+
+    // 7. Advanced Camera + Drag-to-Crop + Math/Chem Formula OCR
+    function stopCameraStream() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach((track) => track.stop());
+        cameraStream = null;
+      }
+      cameraVideo.srcObject = null;
+      liveCameraWrap.classList.add("hidden");
+    }
+
+    async function handleOpenLiveCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        cameraStatusText.textContent = "Live camera is not available here — use 'Take / Upload NCERT Photo' instead.";
+        return;
+      }
+      stopCameraStream();
+      cameraStatusText.textContent = "Opening camera...";
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+        cameraVideo.srcObject = cameraStream;
+        liveCameraWrap.classList.remove("hidden");
+        cameraStatusText.textContent = "Point at a clear NCERT page and tap Capture Page.";
+      } catch (err) {
+        cameraStatusText.textContent = "Camera permission blocked in preview — use 'Take / Upload NCERT Photo' instead!";
+      }
+    }
+
+    function loadImageElement(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    async function preprocessImageForOcr(dataUrl, rotationDeg, mode, normCrop) {
+      const img = await loadImageElement(dataUrl);
+      const rad = (rotationDeg * Math.PI) / 180;
+      const rotated = rotationDeg % 180 !== 0;
+
+      const srcW = img.naturalWidth || img.width;
+      const srcH = img.naturalHeight || img.height;
+      const fullW = rotated ? srcH : srcW;
+      const fullH = rotated ? srcW : srcH;
+
+      const rotCanvas = document.createElement("canvas");
+      rotCanvas.width = fullW;
+      rotCanvas.height = fullH;
+      const rotCtx = rotCanvas.getContext("2d");
+      rotCtx.fillStyle = "#ffffff";
+      rotCtx.fillRect(0, 0, fullW, fullH);
+      rotCtx.save();
+      rotCtx.translate(fullW / 2, fullH / 2);
+      rotCtx.rotate(rad);
+      rotCtx.drawImage(img, -srcW / 2, -srcH / 2, srcW, srcH);
+      rotCtx.restore();
+
+      let sx = 0;
+      let sy = 0;
+      let sw = fullW;
+      let sh = fullH;
+      if (normCrop && normCrop.w > 0.03 && normCrop.h > 0.03) {
+        sx = Math.max(0, Math.round(normCrop.x * fullW));
+        sy = Math.max(0, Math.round(normCrop.y * fullH));
+        sw = Math.max(20, Math.min(fullW - sx, Math.round(normCrop.w * fullW)));
+        sh = Math.max(20, Math.min(fullH - sy, Math.round(normCrop.h * fullH)));
+      }
+
+      const targetWidth = mode === "formula" ? 2200 : 1800;
+      const maxScale = mode === "formula" ? 3.0 : 2.2;
+      let scale = 1;
+      if (sw < targetWidth) {
+        scale = Math.min(maxScale, targetWidth / sw);
+      } else if (sw > 2400) {
+        scale = 2400 / sw;
+      }
+
+      const outW = Math.max(1, Math.round(sw * scale));
+      const outH = Math.max(1, Math.round(sh * scale));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = outW;
+      canvas.height = outH;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(rotCanvas, sx, sy, sw, sh, 0, 0, outW, outH);
+
+      const imgData = ctx.getImageData(0, 0, outW, outH);
+      const data = imgData.data;
+      const totalPixels = outW * outH;
+      const gray = new Uint8Array(totalPixels);
+      const hist = new Uint32Array(256);
+
+      for (let i = 0, p = 0; i < data.length; i += 4, p += 1) {
+        const lum = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+        gray[p] = lum;
+        hist[lum] += 1;
+      }
+
+      let low = 0;
+      let high = 255;
+      let acc = 0;
+      const lowCut = totalPixels * 0.02;
+      const highCut = totalPixels * 0.98;
+      for (let v = 0; v < 256; v += 1) {
+        acc += hist[v];
+        if (acc < lowCut) low = v;
+        if (acc <= highCut) high = v;
+      }
+      const range = Math.max(1, high - low);
+      for (let p = 0; p < totalPixels; p += 1) {
+        gray[p] = Math.max(0, Math.min(255, Math.round(((gray[p] - low) * 255) / range)));
+      }
+
+      if (mode === "adaptive" || mode === "formula") {
+        const integral = new Uint32Array((outW + 1) * (outH + 1));
+        const stride = outW + 1;
+        for (let y = 0; y < outH; y += 1) {
+          let rowSum = 0;
+          const rowOff = (y + 1) * stride;
+          const prevOff = y * stride;
+          const grayOff = y * outW;
+          for (let x = 0; x < outW; x += 1) {
+            rowSum += gray[grayOff + x];
+            integral[rowOff + x + 1] = integral[prevOff + x + 1] + rowSum;
+          }
+        }
+
+        const radius = Math.max(10, Math.round(Math.min(outW, outH) / 60));
+        const bias = 13;
+        for (let y = 0; y < outH; y += 1) {
+          const y1 = Math.max(0, y - radius);
+          const y2 = Math.min(outH - 1, y + radius);
+          const r1 = y1 * stride;
+          const r2 = (y2 + 1) * stride;
+          for (let x = 0; x < outW; x += 1) {
+            const x1 = Math.max(0, x - radius);
+            const x2 = Math.min(outW - 1, x + radius);
+            const area = (x2 - x1 + 1) * (y2 - y1 + 1);
+            const sum = integral[r2 + x2 + 1] - integral[r1 + x2 + 1] - integral[r2 + x1] + integral[r1 + x1];
+            const val = gray[y * outW + x] < sum / area - bias ? 0 : 255;
+            const idx = (y * outW + x) * 4;
+            data[idx] = val;
+            data[idx + 1] = val;
+            data[idx + 2] = val;
+            data[idx + 3] = 255;
+          }
+        }
+      } else {
+        for (let p = 0, i = 0; p < totalPixels; p += 1, i += 4) {
+          const val = gray[p];
+          data[i] = val;
+          data[i + 1] = val;
+          data[i + 2] = val;
+          data[i + 3] = 255;
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      return canvas.toDataURL("image/png");
+    }
+
+    function cleanNcertOcrText(rawText) {
+      let text = String(rawText || "");
+      text = text.replace(/([A-Za-z])-\s*\n\s*([a-z])/g, "$1$2");
+
+      const lines = text
+        .split(/\r?\n/)
+        .map((line) => line.replace(/[|~`^_=]{2,}/g, " ").replace(/\s+/g, " ").trim())
+        .filter((line) => {
+          if (!line) return false;
+          if (/^\d{1,4}$/.test(line)) return false;
+          if (/^(?:BIOLOGY|CHEMISTRY|PHYSICS|NCERT|RATIONALISED|CHAPTER\s+\d+)$/i.test(line)) return false;
+          return (line.match(/[A-Za-z]/g) || []).length >= 3;
+        });
+
+      let merged = "";
+      for (const line of lines) {
+        if (!merged) {
+          merged = line;
+        } else if (/[.!?]$/.test(merged)) {
+          merged += "\n" + line;
+        } else {
+          merged += " " + line;
+        }
+      }
+
+      return merged
+        .replace(/\bC02\b/g, "CO2")
+        .replace(/\bCOz\b/g, "CO2")
+        .replace(/\bH20\b/g, "H2O")
+        .replace(/\b02\b/g, "O2")
+        .replace(/\bH2S04\b/g, "H2SO4")
+        .replace(/\bHN03\b/g, "HNO3")
+        .replace(/\bNa0H\b/g, "NaOH")
+        .replace(/\bCaC03\b/g, "CaCO3")
+        .replace(/\bKMn04\b/g, "KMnO4")
+        .replace(/\bS02\b/g, "SO2")
+        .replace(/\bN02\b/g, "NO2")
+        .replace(/<=>|<->/g, "⇌")
+        .replace(/-->|->|—>/g, "→")
+        .replace(/\bms-2\b/gi, "m s⁻²")
+        .replace(/\bm\/s2\b/gi, "m/s²")
+        .replace(/\bpH\s*=\s*/gi, "pH ")
+        .replace(/\s+([.,;:!?])/g, "$1")
+        .replace(/[ ]{2,}/g, " ")
+        .trim();
+    }
+
+    function drawCropCanvas() {
+      if (!previewBitmap) return;
+      const maxW = 520;
+      const scale = Math.min(1, maxW / previewBitmap.width);
+      const cw = Math.max(1, Math.round(previewBitmap.width * scale));
+      const ch = Math.max(1, Math.round(previewBitmap.height * scale));
+      cropCanvas.width = cw;
+      cropCanvas.height = ch;
+
+      const ctx = cropCanvas.getContext("2d");
+      ctx.clearRect(0, 0, cw, ch);
+      ctx.drawImage(previewBitmap, 0, 0, cw, ch);
+
+      if (cropRect && cropRect.w > 0.01 && cropRect.h > 0.01) {
+        const rx = cropRect.x * cw;
+        const ry = cropRect.y * ch;
+        const rw = cropRect.w * cw;
+        const rh = cropRect.h * ch;
+
+        ctx.fillStyle = "rgba(15, 23, 42, 0.35)";
+        ctx.fillRect(0, 0, cw, ry);
+        ctx.fillRect(0, ry + rh, cw, ch - (ry + rh));
+        ctx.fillRect(0, ry, rx, rh);
+        ctx.fillRect(rx + rw, ry, cw - (rx + rw), rh);
+
+        ctx.strokeStyle = "#4f46e5";
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(rx, ry, rw, rh);
+      }
+
+      const hasCrop = Boolean(cropRect && cropRect.w > 0.03 && cropRect.h > 0.03);
+      scanCropBtn.disabled = !hasCrop;
+      clearCropBtn.disabled = !hasCrop;
+    }
+
+    async function updatePhotoPreviewDisplay() {
+      if (!lastRawPhotoUrl) return;
+      photoPreviewWrap.classList.remove("hidden");
+      const src = showProcessedPreview && lastProcessedPhotoUrl ? lastProcessedPhotoUrl : lastRawPhotoUrl;
+      toggleProcessedBtn.textContent = showProcessedPreview ? "Show Original" : "Show Enhanced";
+      try {
+        previewBitmap = await loadImageElement(src);
+        drawCropCanvas();
+      } catch (err) {
+        // Ignore
+      }
+    }
+
+    async function runOcrOnImage(imageSource, label, keepRotation, useCrop) {
+      lastRawPhotoUrl = imageSource;
+      lastPhotoLabel = label || "NCERT Photo";
+      if (!keepRotation) {
+        photoRotationDeg = 0;
+        cropRect = null;
+      }
+
+      photoPreviewWrap.classList.remove("hidden");
+      ocrConfidenceBadge.classList.add("hidden");
+
+      if (typeof window.Tesseract === "undefined") {
+        cameraStatusText.textContent = "OCR scanner is offline or still loading. You can paste the text below instead.";
+        return;
+      }
+
+      const enhanceMode = ocrEnhanceSelect.value;
+      const psmMode = useCrop ? "6" : ocrLayoutSelect.value;
+
+      cameraStatusText.textContent = useCrop
+        ? "Zooming & enhancing selected crop..."
+        : "Enhancing image contrast & removing shadows...";
+      pageFeedbackEl.textContent = "Preprocessing your NCERT page photo for high-accuracy OCR...";
+
+      let worker = null;
+      try {
+        const activeCrop = useCrop ? cropRect : null;
+        const ocrImageUrl = await preprocessImageForOcr(lastRawPhotoUrl, photoRotationDeg, enhanceMode, activeCrop);
+        if (!useCrop) {
+          lastProcessedPhotoUrl = ocrImageUrl;
+          showProcessedPreview = true;
+          await updatePhotoPreviewDisplay();
+        }
+
+        cameraStatusText.textContent = "Scanning NCERT text (0%)...";
+        worker = await window.Tesseract.createWorker("eng", 1, {
+          logger: (m) => {
+            if (m.status === "recognizing text" && typeof m.progress === "number") {
+              cameraStatusText.textContent = `Scanning NCERT text (${Math.round(m.progress * 100)}%)...`;
+            }
+          }
+        });
+
+        const params = {
+          tessedit_pageseg_mode: psmMode,
+          preserve_interword_spaces: "1"
+        };
+        if (enhanceMode === "formula") {
+          params.load_system_dawg = "0";
+          params.load_freq_dawg = "0";
+        }
+        await worker.setParameters(params);
+
+        const result = await worker.recognize(ocrImageUrl);
+        const rawText = String((result && result.data && result.data.text) || "");
+        const confidence = Math.round(Number(result && result.data && result.data.confidence) || 0);
+        const cleaned = cleanNcertOcrText(rawText);
+
+        ocrConfidenceBadge.textContent = `OCR Confidence: ${confidence}%`;
+        ocrConfidenceBadge.className = confidence < 65 ? "confidence-badge is-low" : "confidence-badge";
+
+        if (cleaned.length < 25) {
+          cameraStatusText.textContent = "Low readable text — try cropping one paragraph, Rotate 90°, or a brighter photo.";
+          pageFeedbackEl.textContent = "Tip: Drag a box around one paragraph and tap Scan Selection.";
+          return;
+        }
+
+        ncertPageInput.value = cleaned;
+        cameraStatusText.textContent =
+          confidence < 65
+            ? `Scanned ${lastPhotoLabel} (${confidence}% confidence) — crop a smaller block or switch enhancement mode if needed.`
+            : `Clean scan from ${lastPhotoLabel}! Review or edit the text below anytime.`;
+        runPageGeneration(lastPhotoLabel);
+      } catch (err) {
+        cameraStatusText.textContent = "Could not scan that photo. Try switching enhancement mode or taking a clearer image.";
+      } finally {
+        if (worker) {
+          try {
+            await worker.terminate();
+          } catch (e) {
+            // Ignore
+          }
+        }
+      }
+    }
+
+    function handlePhotoFileSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      stopCameraStream();
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        runOcrOnImage(String(reader.result || ""), file.name || "NCERT Photo", false, false);
+      };
+      reader.readAsDataURL(file);
+      cameraPhotoInput.value = "";
+    }
+
+    function handleCaptureFromVideo() {
+      if (!cameraStream || !cameraVideo.videoWidth || !cameraVideo.videoHeight) {
+        cameraStatusText.textContent = "Camera is still warming up — try Capture Page again in a moment.";
+        return;
+      }
+      captureCanvas.width = cameraVideo.videoWidth;
+      captureCanvas.height = cameraVideo.videoHeight;
+      const ctx = captureCanvas.getContext("2d");
+      ctx.drawImage(cameraVideo, 0, 0, captureCanvas.width, captureCanvas.height);
+      const dataUrl = captureCanvas.toDataURL("image/jpeg", 0.92);
+      stopCameraStream();
+      runOcrOnImage(dataUrl, "Captured NCERT Page", false, false);
+    }
+
+    // 8. Export, Import, Reset & Add Custom MCQ
+    function handleExportBank() {
+      const json = JSON.stringify(questions, null, 2);
+      const blob = new Blob([json], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "neet-ncert-mcqs.json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showDeckNotice(`Exported ${questions.length} NEET MCQs to neet-ncert-mcqs.json`);
+    }
+
+    function handleImportFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ""));
+          if (!Array.isArray(parsed)) {
+            showDeckNotice("Import failed: file must contain a JSON list of MCQs.");
+            return;
+          }
+
+          const valid = parsed
+            .filter((item) => item && typeof item.question === "string" && typeof item.answer === "string")
+            .map((item, idx) => ({
+              id: item.id || `imported_${Date.now()}_${idx}`,
+              subject: ["Biology", "Chemistry", "Physics"].includes(item.subject) ? item.subject : "Biology",
+              type: item.type === "Assertion-Reason" ? "Assertion-Reason" : "MCQ",
+              question: item.question.trim(),
+              answer: item.answer.trim(),
+              distractors: Array.isArray(item.distractors) ? item.distractors : [],
+              explanation: String(item.explanation || "").trim(),
+              known: Boolean(item.known),
+              starred: Boolean(item.starred)
+            }))
+            .filter((q) => q.question && q.answer);
+
+          if (valid.length === 0) {
+            showDeckNotice("No valid MCQs found in that JSON file.");
+            return;
+          }
+
+          questions = valid;
+          activeSubject = "All";
+          onlyAssertionReason = false;
+          onlyStillLearning = false;
+          onlyStarred = false;
+          saveQuestions();
+          appMode = "mcq";
+          startQuiz();
+          showDeckNotice(`Imported ${valid.length} NEET MCQs!`);
+        } catch (err) {
+          showDeckNotice("Import failed: could not read valid JSON.");
+        } finally {
+          importFileInput.value = "";
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function handleResetBank() {
+      questions = cloneDefaults();
+      activeSubject = "All";
+      onlyAssertionReason = false;
+      onlyStillLearning = false;
+      onlyStarred = false;
+      saveQuestions();
+      appMode = "mcq";
+      startQuiz();
+      showDeckNotice("Starter NCERT NEET MCQ bank restored!");
+    }
+
+    function handleAddMcq(event) {
+      event.preventDefault();
+      const subject = subjectInput.value;
+      const type = typeInput.value;
+      const question = questionInput.value.trim();
+      const answer = answerInput.value.trim();
+      const distractors = [
+        distractor1Input.value.trim(),
+        distractor2Input.value.trim(),
+        distractor3Input.value.trim()
+      ].filter(Boolean);
+      const explanation = explanationInput.value.trim();
+
+      if (!question || !answer) {
+        formFeedbackEl.textContent = "Please enter both a question and the correct option.";
+        return;
+      }
+
+      const newQ = {
+        id: `mcq_${Date.now()}`,
+        subject,
+        type,
+        question,
+        answer,
+        distractors,
+        explanation,
+        known: false,
+        starred: false
+      };
+
+      questions.push(newQ);
+      saveQuestions();
+      renderHeaderAndStats();
+      addMcqForm.reset();
+      subjectInput.value = subject;
+      typeInput.value = type;
+      formFeedbackEl.textContent = `Added ${subject} ${type} to your bank! (${questions.length} total)`;
+    }
+
+    // 9. Connect all listeners
+    themeToggleBtn.addEventListener("click", toggleTheme);
+
+    mcqModeBtn.addEventListener("click", () => {
+      stopCameraStream();
+      appMode = "mcq";
+      startQuiz();
+    });
+
+    pageModeBtn.addEventListener("click", () => {
+      stopQuestionTimer();
+      appMode = "page";
+      renderHeaderAndStats();
+    });
+
+    addModeBtn.addEventListener("click", () => {
+      stopQuestionTimer();
+      stopCameraStream();
+      appMode = "add";
+      renderHeaderAndStats();
+    });
+
+    exportBtn.addEventListener("click", handleExportBank);
+    importBtn.addEventListener("click", () => importFileInput.click());
+    importFileInput.addEventListener("change", handleImportFile);
+    resetDeckBtn.addEventListener("click", handleResetBank);
+
+    subjectTabsEl.addEventListener("click", (event) => {
+      const btn = event.target.closest(".chip");
+      if (!btn || !btn.dataset.subject) return;
+      activeSubject = btn.dataset.subject;
+      startQuiz();
+    });
+
+    arOnlyBtn.addEventListener("click", () => {
+      onlyAssertionReason = !onlyAssertionReason;
+      startQuiz();
+    });
+
+    learningOnlyBtn.addEventListener("click", () => {
+      onlyStillLearning = !onlyStillLearning;
+      startQuiz();
+    });
+
+    starredOnlyBtn.addEventListener("click", () => {
+      onlyStarred = !onlyStarred;
+      startQuiz();
+    });
+
+    timerToggleBtn.addEventListener("click", () => {
+      timerEnabled = !timerEnabled;
+      if (timerEnabled && appMode === "mcq" && !quizAnswered && quizIndex < quizQueue.length) {
+        startQuestionTimer();
+      } else {
+        stopQuestionTimer();
+        updateTimerBadge();
+      }
+    });
+
+    mcqStarBtn.addEventListener("click", () => {
+      if (quizIndex >= quizQueue.length) return;
+      const currentQ = quizQueue[quizIndex];
+      currentQ.starred = !currentQ.starred;
+      saveQuestions();
+      mcqStarBtn.classList.toggle("is-starred", currentQ.starred);
+      mcqStarBtn.textContent = currentQ.starred ? "★ Starred" : "☆ Star";
+    });
+
+    mcqDeleteBtn.addEventListener("click", handleDeleteCurrentMcq);
+    restartQuizBtn.addEventListener("click", () => startQuiz());
+    playAgainBtn.addEventListener("click", () => startQuiz());
+    practiceStyleBtn.addEventListener("click", () => {
+      if (quizStyle === "practice") return;
+      quizStyle = "practice";
+      startQuiz();
+    });
+
+    examStyleBtn.addEventListener("click", () => {
+      if (quizStyle === "exam") return;
+      quizStyle = "exam";
+      startQuiz();
+    });
+
+    examPrevBtn.addEventListener("click", () => {
+      if (quizIndex > 0) {
+        quizIndex -= 1;
+        renderQuiz();
+      }
+    });
+
+    examClearBtn.addEventListener("click", () => {
+      delete examChoices[quizIndex];
+      renderQuiz();
+    });
+
+    examNextBtn.addEventListener("click", () => {
+      if (quizIndex < quizQueue.length - 1) {
+        quizIndex += 1;
+        renderQuiz();
+      }
+    });
+
+    submitExamBtn.addEventListener("click", submitExam);
+
+    mcqSkipBtn.addEventListener("click", handleSkipMcq);
+    mcqNextBtn.addEventListener("click", handleNextMcq);
+
+    takePhotoBtn.addEventListener("click", () => cameraPhotoInput.click());
+    cameraPhotoInput.addEventListener("change", handlePhotoFileSelected);
+    openCameraBtn.addEventListener("click", handleOpenLiveCamera);
+    capturePhotoBtn.addEventListener("click", handleCaptureFromVideo);
+    closeCameraBtn.addEventListener("click", () => {
+      stopCameraStream();
+      cameraStatusText.textContent = "Camera closed.";
+    });
+
+    function getCanvasNormPoint(event) {
+      const rect = cropCanvas.getBoundingClientRect();
+      return {
+        x: Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)),
+        y: Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height))
+      };
+    }
+
+    cropCanvas.addEventListener("pointerdown", (event) => {
+      if (!previewBitmap) return;
+      cropCanvas.setPointerCapture(event.pointerId);
+      isDraggingCrop = true;
+      dragStart = getCanvasNormPoint(event);
+      cropRect = { x: dragStart.x, y: dragStart.y, w: 0, h: 0 };
+      drawCropCanvas();
+    });
+
+    cropCanvas.addEventListener("pointermove", (event) => {
+      if (!isDraggingCrop || !dragStart) return;
+      const pt = getCanvasNormPoint(event);
+      cropRect = {
+        x: Math.min(dragStart.x, pt.x),
+        y: Math.min(dragStart.y, pt.y),
+        w: Math.abs(pt.x - dragStart.x),
+        h: Math.abs(pt.y - dragStart.y)
+      };
+      drawCropCanvas();
+    });
+
+    cropCanvas.addEventListener("pointerup", () => {
+      isDraggingCrop = false;
+      drawCropCanvas();
+    });
+
+    scanCropBtn.addEventListener("click", () => {
+      if (!lastRawPhotoUrl || !cropRect) return;
+      runOcrOnImage(lastRawPhotoUrl, `${lastPhotoLabel} (Crop)`, true, true);
+    });
+
+    clearCropBtn.addEventListener("click", () => {
+      cropRect = null;
+      drawCropCanvas();
+    });
+
+    rotatePhotoBtn.addEventListener("click", () => {
+      if (!lastRawPhotoUrl) return;
+      photoRotationDeg = (photoRotationDeg + 90) % 360;
+      cropRect = null;
+      runOcrOnImage(lastRawPhotoUrl, lastPhotoLabel, true, false);
+    });
+
+    toggleProcessedBtn.addEventListener("click", () => {
+      if (!lastRawPhotoUrl) return;
+      showProcessedPreview = !showProcessedPreview;
+      updatePhotoPreviewDisplay();
+    });
+
+    rescanPhotoBtn.addEventListener("click", () => {
+      if (!lastRawPhotoUrl) return;
+      runOcrOnImage(lastRawPhotoUrl, lastPhotoLabel, true, false);
+    });
+
+    uploadPdfBtn.addEventListener("click", () => pdfFileInput.click());
+    pdfFileInput.addEventListener("change", handlePdfUpload);
+    extractPdfPageBtn.addEventListener("click", handleExtractPdfPage);
+    pdfSearchBtn.addEventListener("click", handleSearchPdf);
+
+    loadSampleBtn.addEventListener("click", () => {
+      pageSubjectInput.value = "Biology";
+      ncertPageInput.value = SAMPLE_NCERT_PASSAGE;
+      pageFeedbackEl.textContent = "Loaded sample NCERT passage — click Generate NEET MCQs!";
+    });
+
+    symbolBarEl.addEventListener("click", (event) => {
+      const btn = event.target.closest(".sym-btn");
+      if (!btn || !btn.dataset.sym) return;
+      const sym = btn.dataset.sym;
+      const start = ncertPageInput.selectionStart || 0;
+      const end = ncertPageInput.selectionEnd || 0;
+      const val = ncertPageInput.value;
+      ncertPageInput.value = val.slice(0, start) + sym + val.slice(end);
+      ncertPageInput.focus();
+      ncertPageInput.setSelectionRange(start + sym.length, start + sym.length);
+    });
+
+    pageGeneratorForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      runPageGeneration("");
+    });
+
+    addGeneratedToBankBtn.addEventListener("click", () => {
+      const added = commitGeneratedQuestions();
+      if (added.length === 0) return;
+      appMode = "mcq";
+      startQuiz();
+      showDeckNotice(`Added ${added.length} new NEET MCQs to your bank!`);
+    });
+
+    quizGeneratedNowBtn.addEventListener("click", () => {
+      const added = commitGeneratedQuestions();
+      if (added.length === 0) return;
+      appMode = "mcq";
+      startQuiz(added);
+      showDeckNotice(`Practicing ${added.length} MCQs from your NCERT page!`);
+    });
+
+    addMcqForm.addEventListener("submit", handleAddMcq);
+
+    // Initialize theme and start NEET MCQ Quiz immediately
+    initTheme();
+    startQuiz();
+  </script>
+</body>
+</html>
