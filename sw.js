@@ -1,4 +1,4 @@
-const CACHE_NAME = "neet-mcq-offline-v20";
+const CACHE_NAME = "neet-mcq-offline-v50";
 const CORE_ASSETS = [
   "./",
   "./index.html",
