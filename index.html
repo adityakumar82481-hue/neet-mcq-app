@@ -13569,6 +13569,7 @@
           <button id="lockToggleEye" class="btn-small" type="button" style="background:#1e2634;color:#fff;border-color:rgba(148,163,184,0.3);">Show</button>
         </div>
         <button id="lockUnlockBtn" class="lock-btn" type="button">Unlock</button>
+        <button id="lockForgotBtn" class="btn-small" type="button" style="margin-top:8px;width:100%;background:transparent;color:#cbd5e1;border-color:rgba(148,163,184,0.3);">Forgot Password? Reset Lock</button>
       </div>
       <div id="lockError" class="lock-err" aria-live="polite"></div>
       <p style="margin:10px 0 0;font-size:0.72rem;color:#94a3b8;">Saved locally with SHA-256 hash — 100% offline.</p>
@@ -13666,6 +13667,14 @@
     }
 
     if (unlockBtn) unlockBtn.addEventListener("click", tryUnlock);
+    var forgotBtn = document.getElementById("lockForgotBtn");
+    if (forgotBtn) {
+      forgotBtn.addEventListener("click", function() {
+        try { localStorage.removeItem(HASH_KEY); } catch (e) {}
+        showSetup();
+        if (errEl) { errEl.style.color = "#86efac"; errEl.textContent = "Password cleared! Set a new password above (your notes & MCQs are safe)."; }
+      });
+    }
     if (enterEl) enterEl.addEventListener("keydown", function(e) { if (e.key === "Enter") tryUnlock(); });
 
     if (menuLockBtn) {
