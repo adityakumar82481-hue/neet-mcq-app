@@ -1,4 +1,4 @@
-const CACHE_NAME = "neet-mcq-offline-v52";
+const CACHE_NAME = "neet-mcq-offline-v54";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -40,6 +40,29 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const reqUrl = new URL(event.request.url);
+  const isHtmlNav =
+    event.request.mode === "navigate" ||
+    reqUrl.pathname.endsWith("/") ||
+    reqUrl.pathname.endsWith("/index.html");
+
+  // Network-First for index.html so GitHub Pages updates appear immediately on refresh!
+  if (isHtmlNav) {
+    event.respondWith(
+      fetch(event.request, { cache: "no-store" })
+        .then((response) => {
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match("./index.html"))
+    );
+    return;
+  }
+
+  // Cache-First for everything else (CDNs, manifest, static assets) for fast offline use
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;

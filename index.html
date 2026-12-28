@@ -2869,7 +2869,7 @@
     <header>
       <div class="header-copy">
         <h1>NEET NCERT MCQ Practice</h1>
-        <p class="subtitle">Step 71: Full-App Offline Password Lock (Calm Matte UI)</p>
+        <p class="subtitle">Step 72: One-Tap Refresh Button + Full-App Lock</p>
       </div>
       <div class="header-actions">
         <span id="offlineStatusPill" class="offline-pill hidden" aria-live="polite"></span>
@@ -2879,6 +2879,7 @@
           <span class="hub-badge">Offline</span>
           <span class="hub-chev" aria-hidden="true">▾</span>
         </button>
+        <button id="refreshAppBtn" class="btn-small" type="button" aria-label="Refresh app and load latest version">↻ Refresh</button>
         <button id="themeToggleBtn" class="btn-small" type="button" aria-label="Toggle dark mode">Dark Mode</button>
       </div>
       <div id="studyHubDrawer" class="hub-drawer" aria-label="Offline Study Tools">
@@ -11371,6 +11372,7 @@
         <button class="menu-tile" type="button" data-menu-click="openRoughPadBtn"><strong>Rough Pad</strong><span>HTML5 drawing canvas</span></button>
         <button class="menu-tile" type="button" data-menu-click="openBookOcrBtn"><strong>Scan Book OCR</strong><span>Photo → clean text &amp; MCQs</span></button>
         <button class="menu-tile" type="button" data-menu-click="openLottieBtn"><strong>Animations</strong><span>Offline vector player</span></button>
+        <button class="menu-tile" type="button" id="menuRefreshAppBtn"><strong>Refresh App</strong><span>Load latest update</span></button>
         <button class="menu-tile" type="button" id="menuLockNowBtn"><strong>Lock App</strong><span>Lock right now</span></button>
         <button class="menu-tile" type="button" id="menuResetPassBtn"><strong>Change Password</strong><span>Set a new password</span></button>
         <div class="menu-tile" style="cursor:pointer;" id="menuDarkSwitchTile">
@@ -13684,6 +13686,38 @@
 
     if (safeGet(HASH_KEY)) showUnlock();
     else showSetup();
+  })();
+  </script>
+
+  <script>
+  (function() {
+    function doRefreshApp() {
+      var btn = document.getElementById("refreshAppBtn");
+      if (btn) btn.textContent = "↻ Updating...";
+      var jobs = [];
+      if (window.caches && caches.keys) {
+        jobs.push(caches.keys().then(function(keys) {
+          return Promise.all(keys.map(function(k) { return caches.delete(k); }));
+        }).catch(function() {}));
+      }
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        jobs.push(navigator.serviceWorker.getRegistrations().then(function(regs) {
+          return Promise.all(regs.map(function(r) { return r.update().catch(function() {}); }));
+        }).catch(function() {}));
+      }
+      Promise.all(jobs).finally(function() {
+        try {
+          var base = location.href.split("?")[0].split("#")[0];
+          location.replace(base + "?v=" + Date.now());
+        } catch (e) {
+          location.reload();
+        }
+      });
+    }
+    var b1 = document.getElementById("refreshAppBtn");
+    var b2 = document.getElementById("menuRefreshAppBtn");
+    if (b1) b1.addEventListener("click", doRefreshApp);
+    if (b2) b2.addEventListener("click", doRefreshApp);
   })();
   </script>
 </body>
