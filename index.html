@@ -3990,6 +3990,8 @@
               answer: String(q.answer || ""),
               distractors: Array.isArray(q.distractors) ? q.distractors : [],
               explanation: String(q.explanation || ""),
+              // keep the picture; also restore it on questions saved without one
+              diagram: q.diagram || (DEFAULT_QUESTIONS.find((d) => d.id === q.id && d.question === q.question) || {}).diagram || "",
               known: Boolean(q.known),
               starred: Boolean(q.starred)
             }));
@@ -6309,7 +6311,7 @@
         </div>
         <h1 style="margin:0;font-size:1.7rem;">NEET NCERT Practice</h1>
         <p style="margin:0;color:#cbd5e1;font-size:0.9rem;">Physics, Chemistry &amp; Biology — Class 11 &amp; 12 Offline Study Lab</p>
-        <p style="margin:0;color:#94a3b8;font-size:0.74rem;">Move your finger or mouse to interact with the bio-robotics field</p>
+        <p style="margin:0;color:#94a3b8;font-size:0.74rem;">Touch the screen: call the butterflies and wave to the robot</p>
         <div class="cover-actions">
           <button id="coverStartBtn" class="btn btn-primary" type="button">Start Practising</button>
           <button id="coverBooksBtn" class="cover-ghost-btn" type="button">NCERT Books</button>
@@ -11373,8 +11375,6 @@
         <button class="menu-tile" type="button" data-menu-click="openBookOcrBtn"><strong>Scan Book OCR</strong><span>Photo → clean text &amp; MCQs</span></button>
         <button class="menu-tile" type="button" data-menu-click="openLottieBtn"><strong>Animations</strong><span>Offline vector player</span></button>
         <button class="menu-tile" type="button" id="menuRefreshAppBtn"><strong>Refresh App</strong><span>Load latest update</span></button>
-        <button class="menu-tile" type="button" id="menuLockNowBtn"><strong>Lock App</strong><span>Lock right now</span></button>
-        <button class="menu-tile" type="button" id="menuResetPassBtn"><strong>Change Password</strong><span>Set a new password</span></button>
         <div class="menu-tile" style="cursor:pointer;" id="menuDarkSwitchTile">
           <div class="phone-switch-row">
             <div>
@@ -13548,155 +13548,7 @@
   })();
   </script>
 
-  <!-- Step 71: Calm Matte Full-App Offline Password Lock -->
-  <div id="appLockScreen" class="lock-screen" role="dialog" aria-modal="true" aria-labelledby="lockHeading">
-    <div class="lock-card">
-      <div class="lock-icon" aria-hidden="true">🔒</div>
-      <h2 id="lockHeading" style="margin:0;font-size:1.22rem;">Create App Password</h2>
-      <p id="lockSubText" style="margin:6px 0 0;font-size:0.84rem;color:#cbd5e1;">Set your own password to lock your offline NEET study app on this device.</p>
-      <div id="lockSetupWrap">
-        <div class="lock-input-row">
-          <input id="lockNewPass" class="lock-input" type="password" placeholder="Create password (4+ chars)" autocomplete="new-password" />
-        </div>
-        <div class="lock-input-row">
-          <input id="lockConfirmPass" class="lock-input" type="password" placeholder="Confirm password" autocomplete="new-password" />
-        </div>
-        <button id="lockSaveBtn" class="lock-btn" type="button">Set Password &amp; Enter</button>
-      </div>
-      <div id="lockUnlockWrap" class="hidden">
-        <div class="lock-input-row">
-          <input id="lockEnterPass" class="lock-input" type="password" placeholder="Enter your password" autocomplete="current-password" />
-          <button id="lockToggleEye" class="btn-small" type="button" style="background:#1e2634;color:#fff;border-color:rgba(148,163,184,0.3);">Show</button>
-        </div>
-        <button id="lockUnlockBtn" class="lock-btn" type="button">Unlock</button>
-        <button id="lockForgotBtn" class="btn-small" type="button" style="margin-top:8px;width:100%;background:transparent;color:#cbd5e1;border-color:rgba(148,163,184,0.3);">Forgot Password? Reset Lock</button>
-      </div>
-      <div id="lockError" class="lock-err" aria-live="polite"></div>
-      <p style="margin:10px 0 0;font-size:0.72rem;color:#94a3b8;">Saved locally with SHA-256 hash — 100% offline.</p>
-    </div>
-  </div>
-
-  <script>
-  (function() {
-    var HASH_KEY = "neet_app_pass_hash_v1";
-    var screen = document.getElementById("appLockScreen");
-    var heading = document.getElementById("lockHeading");
-    var subText = document.getElementById("lockSubText");
-    var setupWrap = document.getElementById("lockSetupWrap");
-    var unlockWrap = document.getElementById("lockUnlockWrap");
-    var newPassEl = document.getElementById("lockNewPass");
-    var confirmPassEl = document.getElementById("lockConfirmPass");
-    var saveBtn = document.getElementById("lockSaveBtn");
-    var enterEl = document.getElementById("lockEnterPass");
-    var eyeBtn = document.getElementById("lockToggleEye");
-    var unlockBtn = document.getElementById("lockUnlockBtn");
-    var errEl = document.getElementById("lockError");
-    var menuLockBtn = document.getElementById("menuLockNowBtn");
-    var menuResetBtn = document.getElementById("menuResetPassBtn");
-
-    function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-    function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-
-    async function hashPass(str) {
-      var salted = "neet-offline-v2::" + str;
-      if (window.crypto && window.crypto.subtle) {
-        var enc = new TextEncoder().encode(salted);
-        var buf = await window.crypto.subtle.digest("SHA-256", enc);
-        return Array.from(new Uint8Array(buf)).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
-      }
-      var h = 5381;
-      for (var i = 0; i < salted.length; i++) {
-        h = ((h << 5) + h) + salted.charCodeAt(i);
-        h = h & h;
-      }
-      return "fb-" + String(h >>> 0);
-    }
-
-    function showSetup() {
-      if (!screen) return;
-      errEl.textContent = "";
-      heading.textContent = "Create App Password";
-      subText.textContent = "Set your own password to lock your offline NEET study app on this device.";
-      setupWrap.classList.remove("hidden");
-      unlockWrap.classList.add("hidden");
-      if (newPassEl) newPassEl.value = "";
-      if (confirmPassEl) confirmPassEl.value = "";
-      screen.classList.remove("hidden");
-    }
-
-    function showUnlock() {
-      if (!screen) return;
-      errEl.textContent = "";
-      heading.textContent = "App Locked";
-      subText.textContent = "Enter your password to open your NEET study workspace.";
-      setupWrap.classList.add("hidden");
-      unlockWrap.classList.remove("hidden");
-      if (enterEl) { enterEl.value = ""; enterEl.focus(); }
-      screen.classList.remove("hidden");
-    }
-
-    if (eyeBtn && enterEl) {
-      eyeBtn.addEventListener("click", function() {
-        var isPwd = enterEl.type === "password";
-        enterEl.type = isPwd ? "text" : "password";
-        eyeBtn.textContent = isPwd ? "Hide" : "Show";
-      });
-    }
-
-    if (saveBtn) {
-      saveBtn.addEventListener("click", async function() {
-        var p1 = (newPassEl && newPassEl.value) || "";
-        var p2 = (confirmPassEl && confirmPassEl.value) || "";
-        if (p1.length < 4) { errEl.textContent = "Password must be at least 4 characters."; return; }
-        if (p1 !== p2) { errEl.textContent = "Passwords do not match."; return; }
-        safeSet(HASH_KEY, await hashPass(p1));
-        screen.classList.add("hidden");
-      });
-    }
-
-    async function tryUnlock() {
-      var val = (enterEl && enterEl.value) || "";
-      if (!val) { errEl.textContent = "Please enter your password."; return; }
-      if ((await hashPass(val)) === safeGet(HASH_KEY)) {
-        errEl.textContent = "";
-        screen.classList.add("hidden");
-      } else {
-        errEl.textContent = "Incorrect password. Try again.";
-        if (enterEl) enterEl.value = "";
-      }
-    }
-
-    if (unlockBtn) unlockBtn.addEventListener("click", tryUnlock);
-    var forgotBtn = document.getElementById("lockForgotBtn");
-    if (forgotBtn) {
-      forgotBtn.addEventListener("click", function() {
-        try { localStorage.removeItem(HASH_KEY); } catch (e) {}
-        showSetup();
-        if (errEl) { errEl.style.color = "#86efac"; errEl.textContent = "Password cleared! Set a new password above (your notes & MCQs are safe)."; }
-      });
-    }
-    if (enterEl) enterEl.addEventListener("keydown", function(e) { if (e.key === "Enter") tryUnlock(); });
-
-    if (menuLockBtn) {
-      menuLockBtn.addEventListener("click", function() {
-        var mb = document.getElementById("menuBackdrop");
-        if (mb) mb.classList.add("hidden");
-        if (safeGet(HASH_KEY)) showUnlock();
-        else showSetup();
-      });
-    }
-    if (menuResetBtn) {
-      menuResetBtn.addEventListener("click", function() {
-        var mb = document.getElementById("menuBackdrop");
-        if (mb) mb.classList.add("hidden");
-        showSetup();
-      });
-    }
-
-    if (safeGet(HASH_KEY)) showUnlock();
-    else showSetup();
-  })();
-  </script>
+  
 
   <script>
   (function() {
@@ -13729,5 +13581,169 @@
     if (b2) b2.addEventListener("click", doRefreshApp);
   })();
   </script>
+<style>
+header{flex-wrap:wrap}
+#studyHubDrawer{flex-basis:100%;width:100%;min-width:0}
+#studyHubDrawer.open{max-height:70vh;overflow-y:auto}
+#studyHubDrawer .hub-drawer-inner{grid-template-columns:1fr}
+#mwFabBtn,#refreshAppBtn{display:none!important}
+</style>
+<script>
+(() => {
+  const box=document.getElementById("erTextInput");
+  const wrap=document.createElement("div");
+  wrap.innerHTML='<label class="btn-small" style="display:inline-block">Upload PDF<input type="file" accept=".pdf,application/pdf" hidden></label> <span aria-live="polite"></span>';
+  box.before(wrap);
+  const input=wrap.querySelector("input"), msg=wrap.querySelector("span");
+  input.onchange=async()=>{
+    const file=input.files[0]; if(!file) return;
+    if(!window.pdfjsLib){msg.textContent="PDF reader not loaded. Go online and refresh.";return;}
+    msg.textContent="Reading PDF...";
+    try{
+      pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+      const pages=[];
+      for(let p=1;p<=pdf.numPages;p++){
+        const tc=await (await pdf.getPage(p)).getTextContent();
+        pages.push(tc.items.map(i=>i.str).join(" ").replace(/\s+/g," ").trim());
+      }
+      const text=pages.filter(Boolean).join("\n\n");
+      if(text.length<30){msg.textContent="No text found. This PDF may be scanned images.";}
+      else{box.value=text;box.dispatchEvent(new Event("input",{bubbles:true}));msg.textContent=`Loaded ${pdf.numPages} pages. Tap Audio Summary.`;}
+    }catch(e){msg.textContent="Could not read that PDF.";}
+    input.value="";
+  };
+})();
+</script>
+<script>
+(() => {
+  const cover=document.getElementById("cover");
+  if(!cover) return;
+  const cv=document.createElement("canvas"); cv.id="coverLife"; cv.setAttribute("aria-hidden","true");
+  cv.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3";
+  cover.append(cv);
+  const c=cv.getContext("2d"), still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W=0,H=0, aim={x:0,y:0}, touched=0, wave=0;
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  const flies=Array.from({length:5},(_,i)=>({x:rnd(20,300),y:rnd(40,160),vx:0,vy:0,col:["#ffd166","#ff6b8a","#7ee787","#8fa2ff","#5eead4"][i]}));
+  const leaves=Array.from({length:12},()=>({x:Math.random(),y:Math.random(),s:rnd(4,8),v:rnd(.0004,.0012)}));
+  const size=()=>{const r=cover.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);aim={x:W/2,y:90};};
+  const oval=(x,y,rx,ry,a,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,a,0,7);c.fill();};
+  cover.addEventListener("pointermove",e=>{const r=cover.getBoundingClientRect();aim={x:e.clientX-r.left,y:e.clientY-r.top};touched=Date.now();});
+  cover.addEventListener("pointerdown",e=>{const r=cover.getBoundingClientRect();aim={x:e.clientX-r.left,y:e.clientY-r.top};touched=Date.now();wave=60;
+    flies.push({x:aim.x,y:aim.y,vx:rnd(-3,3),vy:rnd(-3,3),col:"#ffd166"});if(flies.length>12)flies.shift();});
+  function draw(t){
+    if(!cover.isConnected) return;
+    if(!cover.getClientRects().length||getComputedStyle(cover).visibility==="hidden"){setTimeout(()=>requestAnimationFrame(draw),500);return;}
+    if(!W) size();
+    c.clearRect(0,0,W,H);
+    // falling leaves
+    leaves.forEach(l=>{l.y=(l.y+l.v)%1;oval(l.x*W+Math.sin(t/900+l.s)*18,l.y*H,l.s,l.s/2,Math.sin(t/700+l.s),"rgba(126,231,135,.4)");});
+    // turning DNA helix
+    for(let i=0;i<18;i++){
+      const x=W*.1+i*W*.047, p=t/600+i*.55, y1=70+Math.sin(p)*24, y2=70-Math.sin(p)*24;
+      c.strokeStyle="rgba(148,163,184,.35)";c.beginPath();c.moveTo(x,y1);c.lineTo(x,y2);c.stroke();
+      oval(x,y1,3+Math.cos(p),3+Math.cos(p),0,"#5eead4");oval(x,y2,3-Math.cos(p),3-Math.cos(p),0,"#8fa2ff");
+    }
+    // butterflies follow the finger, or wander
+    flies.forEach((f,i)=>{
+      const idle=Date.now()-touched>2500;
+      const tx=idle?W/2+Math.sin(t/1700+i*2)*W*.4:aim.x+Math.sin(t/500+i)*40, ty=idle?130+Math.cos(t/1300+i)*60:aim.y+Math.cos(t/400+i)*40;
+      f.vx=(f.vx+(tx-f.x)*.002)*.95;f.vy=(f.vy+(ty-f.y)*.002)*.95;f.x+=f.vx;f.y+=f.vy;
+      const w=3+Math.abs(Math.sin(t/90+i))*6;
+      oval(f.x-w*.8,f.y,w,6,-.5,f.col);oval(f.x+w*.8,f.y,w,6,.5,f.col);oval(f.x,f.y,1.5,6,0,"#e2e8f0");
+    });
+    // robot gardener: eyes follow, waves on tap
+    const x=Math.min(W-52,70), y=H-118+Math.sin(t/500)*4;
+    c.strokeStyle="#94a3b8";c.lineWidth=5;c.lineCap="round";
+    const arm=wave>0?(wave--,-30+Math.sin(t/80)*10):12;
+    c.beginPath();c.moveTo(x+24,y+34);c.lineTo(x+44,y+34+arm);c.moveTo(x-24,y+34);c.lineTo(x-38,y+46);c.stroke();
+    c.lineWidth=2;c.beginPath();c.moveTo(x,y-22);c.lineTo(x,y-34);c.stroke();
+    oval(x+6,y-36,8,4,-.6,"#7ee787");
+    c.fillStyle="#cbd5e1";c.fillRect(x-26,y-22,52,36);c.fillRect(x-22,y+18,44,34);
+    const a=Math.atan2(aim.y-y,aim.x-x);
+    [-11,11].forEach(dx=>{oval(x+dx,y-6,8,8,0,"#0f172a");oval(x+dx+Math.cos(a)*3,y-6+Math.sin(a)*3,3.5,3.5,0,"#5eead4");});
+    oval(x,y+34,8,8,0,Math.sin(t/300)>0?"#ff6b8a":"#ffd166");
+    if(!still) requestAnimationFrame(draw);
+  }
+  addEventListener("resize",size);
+  requestAnimationFrame(draw);
+})();
+</script>
+<style>
+#roomOpen{width:100%;padding:16px;border:2px dashed var(--accent);border-radius:16px;background:var(--surface);color:var(--accent);font:700 1rem inherit;font-family:inherit}
+#room{position:fixed;inset:0;z-index:5000;background:var(--bg);color:var(--text);display:flex;flex-direction:column;gap:8px;padding:12px;overflow:auto}
+#room[hidden]{display:none}
+#room .bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#room .sheet{position:relative;touch-action:pan-y}
+#room .sheet canvas{width:100%;display:block;border-radius:8px;background:#fff}
+#room .sheet canvas+canvas{position:absolute;inset:0;height:100%;background:transparent}
+#room .sheet.pen{touch-action:none}
+#room progress{width:100%}
+</style>
+<script>
+(() => {
+  const app=document.querySelector(".app"); if(!app) return;
+  const open=document.createElement("button"); open.type="button"; open.id="roomOpen"; open.textContent="📖 PDF Study Room: upload a chapter";
+  app.querySelector("header").after(open);
+  const room=document.createElement("div"); room.id="room"; room.hidden=true;
+  room.innerHTML=`<div class="bar"><label class="btn-small">Upload PDF<input type="file" accept=".pdf,application/pdf" hidden></label><select class="btn-small" aria-label="Subject"><option>Biology</option><option>Chemistry</option><option>Physics</option></select><button class="btn-small" data-a="close">Close</button></div>
+<div class="bar"><button class="btn-small" data-a="prev">← Page</button><span class="n">No PDF</span><button class="btn-small" data-a="next">Page →</button></div>
+<progress value="0" max="1"></progress>
+<div class="bar"><button class="btn-small" data-a="pen">Highlighter: off</button><button class="btn-small" data-a="wipe">Erase</button><button class="btn-small" data-a="read">Read aloud</button><button class="btn-small" data-a="stop">Stop</button><button class="btn-small" data-a="quiz">Quiz this page</button></div>
+<p class="msg" aria-live="polite"></p><div class="sheet"><canvas></canvas><canvas></canvas></div>`;
+  document.body.append(room);
+  const $=q=>room.querySelector(q), sheet=$(".sheet"), [view,ink]=sheet.querySelectorAll("canvas"), msg=$(".msg");
+  let doc=null, num=1, text="", pen=false, down=null, job=0;
+  async function show(){
+    if(!doc) return;
+    const mine=++job; speechSynthesis?.cancel(); text=""; msg.textContent="Loading page...";
+    try{
+      const page=await doc.getPage(num), v=page.getViewport({scale:2}), temp=document.createElement("canvas");
+      temp.width=v.width; temp.height=v.height;
+      await page.render({canvasContext:temp.getContext("2d"),viewport:v}).promise;
+      const tc=await page.getTextContent();
+      if(mine!==job) return;
+      view.width=ink.width=v.width; view.height=ink.height=v.height; view.getContext("2d").drawImage(temp,0,0);
+      text=cleanNcertPdfText(joinPdfTextItemsSmart(tc.items));
+      $(".n").textContent=`Page ${num} of ${doc.numPages}`; $("progress").value=num/doc.numPages;
+      msg.textContent=text.length<30?"This page has no selectable text.":"";
+    }catch(e){ if(mine===job) msg.textContent="Could not show this page."; }
+  }
+  open.onclick=()=>{stopQuestionTimer();room.hidden=false;};
+  $("input").onchange=async e=>{
+    const f=e.target.files[0]; if(!f) return;
+    if(!window.pdfjsLib){msg.textContent="PDF reader not loaded. Go online and reload.";return;}
+    msg.textContent="Opening...";
+    try{
+      pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise; num=1; await show();
+    }catch(err){msg.textContent="Could not open that PDF.";}
+    e.target.value="";
+  };
+  room.addEventListener("click",e=>{
+    const b=e.target.closest("[data-a]"); if(!b) return; const a=b.dataset.a;
+    if(a==="close"){speechSynthesis?.cancel();room.hidden=true;return;}
+    if(a==="prev"&&doc&&num>1){num--;show();}
+    if(a==="next"&&doc&&num<doc.numPages){num++;show();}
+    if(a==="pen"){pen=!pen;sheet.classList.toggle("pen",pen);b.textContent=`Highlighter: ${pen?"on":"off"}`;}
+    if(a==="wipe") ink.getContext("2d").clearRect(0,0,ink.width,ink.height);
+    if(a==="stop") speechSynthesis?.cancel();
+    if(a==="read"&&text){speechSynthesis.cancel();text.match(/[^.?!]+[.?!]*/g).forEach(s=>{const u=new SpeechSynthesisUtterance(s);u.lang="en-IN";speechSynthesis.speak(u);});}
+    if(a==="quiz"){
+      const list=generateQuestionsFromText(text,$("select").value);
+      if(!list.length){msg.textContent="Not enough sentences on this page for a quiz.";return;}
+      speechSynthesis?.cancel(); room.hidden=true; appMode="mcq"; quizStyle="practice"; startQuiz(list); mcqCardEl.scrollIntoView();
+    }
+  });
+  const at=e=>{const r=ink.getBoundingClientRect();return [(e.clientX-r.left)*ink.width/r.width,(e.clientY-r.top)*ink.height/r.height];};
+  ink.onpointerdown=e=>{if(pen){ink.setPointerCapture(e.pointerId);down=at(e);}};
+  ink.onpointermove=e=>{
+    if(!down) return; const p=at(e), c=ink.getContext("2d");
+    c.strokeStyle="rgba(255,220,0,.35)";c.lineWidth=24;c.lineCap="butt";c.beginPath();c.moveTo(...down);c.lineTo(...p);c.stroke();down=p;
+  };
+  ink.onpointerup=ink.onpointercancel=()=>{down=null;};
+})();
+</script>
 </body>
 </html>
