@@ -2570,74 +2570,6 @@
     }
     .vault-file-lbl input { display: none; }
 
-    /* Step 59: Offline Password Lock Overlay */
-    .lock-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 2500;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: radial-gradient(circle at top, #1e1b4b, #0f172a 70%);
-      color: #f8fafc;
-    }
-    .lock-card {
-      width: min(390px, 100%);
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(99, 102, 241, 0.45);
-      border-radius: 18px;
-      padding: 24px 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-      text-align: center;
-    }
-    .lock-icon {
-      width: 52px;
-      height: 52px;
-      margin: 0 auto 10px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #4f46e5, #059669);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.5rem;
-    }
-    .lock-input-row {
-      display: flex;
-      gap: 6px;
-      margin-top: 12px;
-    }
-    .lock-input {
-      flex: 1;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      background: rgba(30, 41, 59, 0.9);
-      color: #fff;
-      font: inherit;
-      font-size: 0.95rem;
-    }
-    .lock-btn {
-      width: 100%;
-      margin-top: 12px;
-      padding: 11px 14px;
-      border-radius: 10px;
-      border: 0;
-      background: linear-gradient(135deg, #4f46e5, #059669);
-      color: #fff;
-      font: inherit;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .lock-err {
-      min-height: 1.2em;
-      margin-top: 8px;
-      font-size: 0.82rem;
-      color: #fca5a5;
-      font-weight: 600;
-    }
-
     /* Step 60: Phone-style ON/OFF Toggle Switch & Calm Non-Glowing Dark Mode */
     .phone-switch-row {
       display: flex;
@@ -2688,17 +2620,6 @@
     .hub-toggle-btn:hover {
       background: #1e293b !important;
       box-shadow: none !important;
-    }
-    .lock-screen {
-      background: #0b0f17 !important;
-    }
-    .lock-card {
-      background: #141a24 !important;
-      border-color: rgba(148, 163, 184, 0.22) !important;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
-    }
-    .lock-icon, .lock-btn {
-      background: #334155 !important;
     }
     .bnav-btn.is-active {
       color: #f8fafc;
@@ -2872,6 +2793,75 @@
       margin-top: 6px;
       display: block;
     }
+
+    /* Step 71: Calm Matte Full-App Offline Password Lock */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 2600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #0b0f17;
+      color: #f8fafc;
+    }
+    .lock-card {
+      width: min(390px, 100%);
+      background: #141a24;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+    .lock-icon {
+      width: 50px;
+      height: 50px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      background: #273244;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+    }
+    .lock-input-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .lock-input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: #1e2634;
+      color: #fff;
+      font: inherit;
+      font-size: 0.95rem;
+    }
+    .lock-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 0;
+      background: #334155;
+      color: #fff;
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lock-btn:hover { background: #3f4f66; }
+    .lock-err {
+      min-height: 1.2em;
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: #fca5a5;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -2879,7 +2869,7 @@
     <header>
       <div class="header-copy">
         <h1>NEET NCERT MCQ Practice</h1>
-        <p class="subtitle">Step 69: Direct Launch (Password Lock Optional in Menu)</p>
+        <p class="subtitle">Step 71: Full-App Offline Password Lock (Calm Matte UI)</p>
       </div>
       <div class="header-actions">
         <span id="offlineStatusPill" class="offline-pill hidden" aria-live="polite"></span>
@@ -11381,6 +11371,8 @@
         <button class="menu-tile" type="button" data-menu-click="openRoughPadBtn"><strong>Rough Pad</strong><span>HTML5 drawing canvas</span></button>
         <button class="menu-tile" type="button" data-menu-click="openBookOcrBtn"><strong>Scan Book OCR</strong><span>Photo → clean text &amp; MCQs</span></button>
         <button class="menu-tile" type="button" data-menu-click="openLottieBtn"><strong>Animations</strong><span>Offline vector player</span></button>
+        <button class="menu-tile" type="button" id="menuLockNowBtn"><strong>Lock App</strong><span>Lock right now</span></button>
+        <button class="menu-tile" type="button" id="menuResetPassBtn"><strong>Change Password</strong><span>Set a new password</span></button>
         <div class="menu-tile" style="cursor:pointer;" id="menuDarkSwitchTile">
           <div class="phone-switch-row">
             <div>
@@ -11393,8 +11385,6 @@
             </label>
           </div>
         </div>
-        <button class="menu-tile" type="button" id="menuLockNowBtn"><strong>Lock App</strong><span>Require password again</span></button>
-        <button class="menu-tile" type="button" id="menuResetPassBtn"><strong>Change Password</strong><span>Update or remove lock</span></button>
       </div>
     </div>
   </div>
@@ -12093,168 +12083,6 @@
     if (filtSel) filtSel.addEventListener("change", renderVault);
     if (openBooksBtn) openBooksBtn.addEventListener("click", renderVault);
     renderVault();
-  })();
-  </script>
-
-  <!-- Step 59: Offline Password Lock Screen -->
-  <div id="appLockScreen" class="lock-screen hidden" role="dialog" aria-modal="true" aria-labelledby="lockHeading">
-    <div class="lock-card">
-      <div class="lock-icon" aria-hidden="true">🔒</div>
-      <h2 id="lockHeading" style="margin:0;font-size:1.25rem;">NEET Study App Locked</h2>
-      <p id="lockSubText" style="margin:6px 0 0;font-size:0.84rem;color:#cbd5e1;">Enter your password to enter your offline workspace.</p>
-      <div id="lockSetupWrap" class="hidden">
-        <div class="lock-input-row">
-          <input id="lockNewPass" class="lock-input" type="password" placeholder="Create password (4+ chars)" autocomplete="new-password" />
-        </div>
-        <div class="lock-input-row">
-          <input id="lockConfirmPass" class="lock-input" type="password" placeholder="Confirm password" autocomplete="new-password" />
-        </div>
-        <button id="lockSaveBtn" class="lock-btn" type="button">Set Password &amp; Enter</button>
-        <button id="lockSkipBtn" class="btn-small" type="button" style="margin-top:8px;width:100%;background:transparent;color:#cbd5e1;border-color:rgba(148,163,184,0.35);">Skip for now</button>
-      </div>
-      <div id="lockUnlockWrap">
-        <div class="lock-input-row">
-          <input id="lockEnterPass" class="lock-input" type="password" placeholder="Enter your password" autocomplete="current-password" />
-          <button id="lockToggleEye" class="btn-small" type="button" aria-label="Show password" style="background:rgba(30,41,59,0.9);color:#fff;border-color:rgba(148,163,184,0.35);">Show</button>
-        </div>
-        <button id="lockUnlockBtn" class="lock-btn" type="button">Unlock</button>
-      </div>
-      <div id="lockError" class="lock-err" aria-live="polite"></div>
-      <p style="margin:10px 0 0;font-size:0.72rem;color:#94a3b8;">100% offline lock saved on this device/browser only.</p>
-    </div>
-  </div>
-
-  <script>
-  (function() {
-    var HASH_KEY = "neet_app_pass_hash_v1";
-    var SKIP_KEY = "neet_app_pass_skip_v1";
-    var screen = document.getElementById("appLockScreen");
-    var heading = document.getElementById("lockHeading");
-    var subText = document.getElementById("lockSubText");
-    var setupWrap = document.getElementById("lockSetupWrap");
-    var unlockWrap = document.getElementById("lockUnlockWrap");
-    var newPassEl = document.getElementById("lockNewPass");
-    var confirmPassEl = document.getElementById("lockConfirmPass");
-    var saveBtn = document.getElementById("lockSaveBtn");
-    var skipBtn = document.getElementById("lockSkipBtn");
-    var enterEl = document.getElementById("lockEnterPass");
-    var eyeBtn = document.getElementById("lockToggleEye");
-    var unlockBtn = document.getElementById("lockUnlockBtn");
-    var errEl = document.getElementById("lockError");
-    var menuLockBtn = document.getElementById("menuLockNowBtn");
-    var menuResetBtn = document.getElementById("menuResetPassBtn");
-
-    function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-    function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-    function safeDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
-
-    async function hashPass(str) {
-      var salted = "neet-offline-v1::" + str;
-      if (window.crypto && window.crypto.subtle) {
-        var enc = new TextEncoder().encode(salted);
-        var buf = await window.crypto.subtle.digest("SHA-256", enc);
-        return Array.from(new Uint8Array(buf)).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
-      }
-      // Simple fallback hash for non-HTTPS preview contexts
-      var h = 5381;
-      for (var i = 0; i < salted.length; i++) {
-        h = ((h << 5) + h) + salted.charCodeAt(i);
-        h = h & h;
-      }
-      return "fb-" + String(h >>> 0);
-    }
-
-    function showSetup() {
-      if (!screen) return;
-      errEl.textContent = "";
-      heading.textContent = "Create App Password";
-      subText.textContent = "Set a password to protect your offline NEET study app on this device.";
-      setupWrap.classList.remove("hidden");
-      unlockWrap.classList.add("hidden");
-      if (newPassEl) newPassEl.value = "";
-      if (confirmPassEl) confirmPassEl.value = "";
-      screen.classList.remove("hidden");
-    }
-
-    function showUnlock() {
-      if (!screen) return;
-      errEl.textContent = "";
-      heading.textContent = "NEET Study App Locked";
-      subText.textContent = "Enter your password to enter your offline workspace.";
-      setupWrap.classList.add("hidden");
-      unlockWrap.classList.remove("hidden");
-      if (enterEl) { enterEl.value = ""; enterEl.focus(); }
-      screen.classList.remove("hidden");
-    }
-
-    if (eyeBtn && enterEl) {
-      eyeBtn.addEventListener("click", function() {
-        var isPwd = enterEl.type === "password";
-        enterEl.type = isPwd ? "text" : "password";
-        eyeBtn.textContent = isPwd ? "Hide" : "Show";
-      });
-    }
-
-    if (saveBtn) {
-      saveBtn.addEventListener("click", async function() {
-        var p1 = (newPassEl && newPassEl.value) || "";
-        var p2 = (confirmPassEl && confirmPassEl.value) || "";
-        if (p1.length < 4) { errEl.textContent = "Password must be at least 4 characters."; return; }
-        if (p1 !== p2) { errEl.textContent = "Passwords do not match."; return; }
-        var h = await hashPass(p1);
-        safeSet(HASH_KEY, h);
-        safeDel(SKIP_KEY);
-        screen.classList.add("hidden");
-      });
-    }
-
-    if (skipBtn) {
-      skipBtn.addEventListener("click", function() {
-        safeSet(SKIP_KEY, "1");
-        screen.classList.add("hidden");
-      });
-    }
-
-    async function tryUnlock() {
-      var val = (enterEl && enterEl.value) || "";
-      if (!val) { errEl.textContent = "Please enter your password."; return; }
-      var stored = safeGet(HASH_KEY);
-      var h = await hashPass(val);
-      if (h === stored) {
-        errEl.textContent = "";
-        screen.classList.add("hidden");
-      } else {
-        errEl.textContent = "Incorrect password. Try again.";
-        if (enterEl) enterEl.value = "";
-      }
-    }
-
-    if (unlockBtn) unlockBtn.addEventListener("click", tryUnlock);
-    if (enterEl) {
-      enterEl.addEventListener("keydown", function(e) {
-        if (e.key === "Enter") tryUnlock();
-      });
-    }
-
-    if (menuLockBtn) {
-      menuLockBtn.addEventListener("click", function() {
-        var menuB = document.getElementById("menuBackdrop");
-        if (menuB) menuB.classList.add("hidden");
-        if (safeGet(HASH_KEY)) showUnlock();
-        else showSetup();
-      });
-    }
-
-    if (menuResetBtn) {
-      menuResetBtn.addEventListener("click", function() {
-        var menuB = document.getElementById("menuBackdrop");
-        if (menuB) menuB.classList.add("hidden");
-        showSetup();
-      });
-    }
-
-    // Password lock skipped by default on load — enable anytime via Menu → Lock App / Change Password
-    if (screen) screen.classList.add("hidden");
   })();
   </script>
 
@@ -13715,6 +13543,147 @@
         }
       });
     });
+  })();
+  </script>
+
+  <!-- Step 71: Calm Matte Full-App Offline Password Lock -->
+  <div id="appLockScreen" class="lock-screen" role="dialog" aria-modal="true" aria-labelledby="lockHeading">
+    <div class="lock-card">
+      <div class="lock-icon" aria-hidden="true">🔒</div>
+      <h2 id="lockHeading" style="margin:0;font-size:1.22rem;">Create App Password</h2>
+      <p id="lockSubText" style="margin:6px 0 0;font-size:0.84rem;color:#cbd5e1;">Set your own password to lock your offline NEET study app on this device.</p>
+      <div id="lockSetupWrap">
+        <div class="lock-input-row">
+          <input id="lockNewPass" class="lock-input" type="password" placeholder="Create password (4+ chars)" autocomplete="new-password" />
+        </div>
+        <div class="lock-input-row">
+          <input id="lockConfirmPass" class="lock-input" type="password" placeholder="Confirm password" autocomplete="new-password" />
+        </div>
+        <button id="lockSaveBtn" class="lock-btn" type="button">Set Password &amp; Enter</button>
+      </div>
+      <div id="lockUnlockWrap" class="hidden">
+        <div class="lock-input-row">
+          <input id="lockEnterPass" class="lock-input" type="password" placeholder="Enter your password" autocomplete="current-password" />
+          <button id="lockToggleEye" class="btn-small" type="button" style="background:#1e2634;color:#fff;border-color:rgba(148,163,184,0.3);">Show</button>
+        </div>
+        <button id="lockUnlockBtn" class="lock-btn" type="button">Unlock</button>
+      </div>
+      <div id="lockError" class="lock-err" aria-live="polite"></div>
+      <p style="margin:10px 0 0;font-size:0.72rem;color:#94a3b8;">Saved locally with SHA-256 hash — 100% offline.</p>
+    </div>
+  </div>
+
+  <script>
+  (function() {
+    var HASH_KEY = "neet_app_pass_hash_v1";
+    var screen = document.getElementById("appLockScreen");
+    var heading = document.getElementById("lockHeading");
+    var subText = document.getElementById("lockSubText");
+    var setupWrap = document.getElementById("lockSetupWrap");
+    var unlockWrap = document.getElementById("lockUnlockWrap");
+    var newPassEl = document.getElementById("lockNewPass");
+    var confirmPassEl = document.getElementById("lockConfirmPass");
+    var saveBtn = document.getElementById("lockSaveBtn");
+    var enterEl = document.getElementById("lockEnterPass");
+    var eyeBtn = document.getElementById("lockToggleEye");
+    var unlockBtn = document.getElementById("lockUnlockBtn");
+    var errEl = document.getElementById("lockError");
+    var menuLockBtn = document.getElementById("menuLockNowBtn");
+    var menuResetBtn = document.getElementById("menuResetPassBtn");
+
+    function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+    async function hashPass(str) {
+      var salted = "neet-offline-v2::" + str;
+      if (window.crypto && window.crypto.subtle) {
+        var enc = new TextEncoder().encode(salted);
+        var buf = await window.crypto.subtle.digest("SHA-256", enc);
+        return Array.from(new Uint8Array(buf)).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
+      }
+      var h = 5381;
+      for (var i = 0; i < salted.length; i++) {
+        h = ((h << 5) + h) + salted.charCodeAt(i);
+        h = h & h;
+      }
+      return "fb-" + String(h >>> 0);
+    }
+
+    function showSetup() {
+      if (!screen) return;
+      errEl.textContent = "";
+      heading.textContent = "Create App Password";
+      subText.textContent = "Set your own password to lock your offline NEET study app on this device.";
+      setupWrap.classList.remove("hidden");
+      unlockWrap.classList.add("hidden");
+      if (newPassEl) newPassEl.value = "";
+      if (confirmPassEl) confirmPassEl.value = "";
+      screen.classList.remove("hidden");
+    }
+
+    function showUnlock() {
+      if (!screen) return;
+      errEl.textContent = "";
+      heading.textContent = "App Locked";
+      subText.textContent = "Enter your password to open your NEET study workspace.";
+      setupWrap.classList.add("hidden");
+      unlockWrap.classList.remove("hidden");
+      if (enterEl) { enterEl.value = ""; enterEl.focus(); }
+      screen.classList.remove("hidden");
+    }
+
+    if (eyeBtn && enterEl) {
+      eyeBtn.addEventListener("click", function() {
+        var isPwd = enterEl.type === "password";
+        enterEl.type = isPwd ? "text" : "password";
+        eyeBtn.textContent = isPwd ? "Hide" : "Show";
+      });
+    }
+
+    if (saveBtn) {
+      saveBtn.addEventListener("click", async function() {
+        var p1 = (newPassEl && newPassEl.value) || "";
+        var p2 = (confirmPassEl && confirmPassEl.value) || "";
+        if (p1.length < 4) { errEl.textContent = "Password must be at least 4 characters."; return; }
+        if (p1 !== p2) { errEl.textContent = "Passwords do not match."; return; }
+        safeSet(HASH_KEY, await hashPass(p1));
+        screen.classList.add("hidden");
+      });
+    }
+
+    async function tryUnlock() {
+      var val = (enterEl && enterEl.value) || "";
+      if (!val) { errEl.textContent = "Please enter your password."; return; }
+      if ((await hashPass(val)) === safeGet(HASH_KEY)) {
+        errEl.textContent = "";
+        screen.classList.add("hidden");
+      } else {
+        errEl.textContent = "Incorrect password. Try again.";
+        if (enterEl) enterEl.value = "";
+      }
+    }
+
+    if (unlockBtn) unlockBtn.addEventListener("click", tryUnlock);
+    if (enterEl) enterEl.addEventListener("keydown", function(e) { if (e.key === "Enter") tryUnlock(); });
+
+    if (menuLockBtn) {
+      menuLockBtn.addEventListener("click", function() {
+        var mb = document.getElementById("menuBackdrop");
+        if (mb) mb.classList.add("hidden");
+        if (safeGet(HASH_KEY)) showUnlock();
+        else showSetup();
+      });
+    }
+    if (menuResetBtn) {
+      menuResetBtn.addEventListener("click", function() {
+        var mb = document.getElementById("menuBackdrop");
+        if (mb) mb.classList.add("hidden");
+        showSetup();
+      });
+    }
+
+    if (safeGet(HASH_KEY)) showUnlock();
+    else showSetup();
   })();
   </script>
 </body>
